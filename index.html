@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบขอโอนย้ายของเสียเข้าโรงจัดเก็บ</title>
+  <!-- Google Fonts: Sarabun & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    }
+    input, select, textarea {
+      font-size: 14px;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableArea, #printableArea * {
+        visibility: visible;
+      }
+      #printableArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 20px;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-slate-200">
+
+  <!-- Header / Navigation Bar (Clean Corporate Style) -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="flex justify-between h-14 items-center">
+        <!-- Logo & Org Details -->
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded bg-slate-900 text-white flex items-center justify-center font-bold text-sm tracking-wider">
+            WMS
+          </div>
+          <div class="border-l border-slate-200 pl-3">
+            <h1 class="text-sm font-bold text-slate-900 leading-tight">Waste Transfer System</h1>
+            <p class="text-[11px] text-slate-500 hidden sm:block">แบบฟอร์มขอโอนย้ายของเสียเข้าโรงจัดเก็บส่วนกลาง</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- DEDICATED FORM PAGE -->
+    <div id="viewForm" class="space-y-6">
+
+      <div class="max-w-4xl mx-auto bg-white rounded-lg border border-slate-300 shadow-sm overflow-hidden">
+        
+        <!-- Form Header (Standard Document Heading) -->
+        <div class="px-6 py-5 border-b border-slate-200 bg-slate-50">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">แบบฟอร์มขอส่งโอนย้ายของเสีย (Waste Transfer Request)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">กรุณากรอกข้อมูลของเสียให้ครบถ้วนเพื่อส่งคำขอไปยังผู้จัดการแผนกและเจ้าหน้าที่ EHS</p>
+          </div>
+        </div>
+
+        <!-- Form Body -->
+        <form id="wasteRequestForm" onsubmit="handleFormSubmit(event)" class="p-6 space-y-6">
+          
+          <!-- Section 1: ข้อมูลผู้ส่งคำขอ -->
+          <div class="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 shadow-2xs space-y-4">
+            <div class="text-xs font-bold text-slate-900 tracking-wider uppercase pb-2 border-b border-slate-100 flex items-center gap-2">
+              <span class="w-1.5 h-3.5 bg-slate-800 rounded-sm inline-block"></span>
+              <span>1. ข้อมูลผู้ขอส่ง (Requester Information)</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1">ประเภทผู้ขอส่ง <span class="text-red-500">*</span></label>
+                <select id="req_type" required onchange="handleRequesterTypeChange(this.value)" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 bg-white focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+                  <option value="พนักงาน">พนักงาน (Employee)</option>
+                  <option value="บริษัทคู่ค้า">บริษัทคู่ค้า (Vendor / Contractor)</option>
+                </select>
+              </div>
+
+              <div>
+                <label id="req_code_label" class="block text-xs font-medium text-slate-700 mb-1">รหัสพนักงาน <span class="text-red-500">*</span></label>
+                <input type="text" id="req_code" required oninput="handleEmployeeCodeInput(this.value)" placeholder="เช่น TP00000" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+              </div>
+
+              <div>
+                <label id="req_name_label" class="block text-xs font-medium text-slate-700 mb-1">ชื่อ-นามสกุล ผู้ขอส่ง <span class="text-red-500">*</span></label>
+                <input type="text" id="req_name" required placeholder="เช่น สมชาย ใจดี" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+              </div>
+
+              <div id="req_dept_container">
+                <label id="req_dept_label" class="block text-xs font-medium text-slate-700 mb-1">แผนก / ฝ่ายสังกัด <span class="text-red-500">*</span></label>
+                <!-- Displayed for Employee -->
+                <select id="req_dept" required onchange="handleDeptChange(this.value)" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 bg-white focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+                  <option value="">-- เลือกแผนก --</option>
+                  <option value="RPD1">RPD1</option>
+                  <option value="RPD2">RPD2</option>
+                  <option value="MNTR">MNTR</option>
+                  <option value="HRA">HRA</option>
+                  <option value="QC">QC</option>
+                  <option value="CC">CC</option>
+                  <option value="RPD2 (MTP3)">RPD2 (MTP3)</option>
+                  <option value="EHS">EHS</option>
+                  <option value="LOG">LOG</option>
+                  <option value="PMO2">PMO2</option>
+                  <option value="Others">Others</option>
+                </select>
+                <!-- Input displayed when 'Others' is selected -->
+                <div id="req_dept_other_container" class="hidden mt-2">
+                  <input type="text" id="req_dept_other" placeholder="ระบุชื่อแผนก/สังกัด..." class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+                </div>
+                <!-- Displayed for Vendor -->
+                <input type="text" id="req_company" placeholder="เช่น บริษัท เอสซีบี คลีนนิ่ง จำกัด" class="hidden w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+              </div>
+
+              <div class="sm:col-span-2 md:col-span-2">
+                <label class="block text-xs font-medium text-slate-700 mb-1">ผู้อนุมัติประจำแผนก / ผู้จัดการ <span class="text-red-500">*</span></label>
+                <!-- Manager dropdown filtered by department -->
+                <select id="req_manager" required onchange="handleManagerSelectChange(this.value)" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 bg-white focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+                  <option value="">-- กรุณาเลือกแผนกก่อน --</option>
+                </select>
+                <!-- Manual input if 'Others' or custom manager -->
+                <div id="req_manager_manual_container" class="hidden mt-2 space-y-2">
+                  <input type="text" id="req_manager_manual" placeholder="พิมพ์ชื่อ-นามสกุล ผู้อนุมัติ..." class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+                  <input type="email" id="req_manager_manual_email" placeholder="อีเมลผู้อนุมัติ เช่น example@agc.com" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: รายละเอียดของเสีย (รองรับหลายรายการ) -->
+          <div class="bg-white border border-slate-200 rounded-lg p-4 sm:p-5 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div class="text-xs font-bold text-slate-900 tracking-wider uppercase flex items-center gap-2">
+                <span class="w-1.5 h-3.5 bg-slate-800 rounded-sm inline-block"></span>
+                <span>2. ข้อมูลรายการของเสีย (Waste Details)</span>
+              </div>
+              <button type="button" onclick="addWasteItem()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded text-xs font-medium flex items-center gap-1.5 shadow-xs transition">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> + เพิ่มรายการของเสีย
+              </button>
+            </div>
+
+            <!-- Container สำหรับรายการของเสียหลายรายการ -->
+            <div id="waste_items_container" class="space-y-3">
+              <!-- Item rows will be rendered here dynamically -->
+            </div>
+
+            <div class="mt-4">
+              <label class="block text-xs font-medium text-slate-700 mb-1">ข้อควรระวังรวม / บริเวณจุดพักของ</label>
+              <textarea id="req_notes" rows="2" placeholder="ระบุตำแหน่งจุดวาง หรือข้อควรระวังพิเศษ..." class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition"></textarea>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-3">
+            <button type="reset" class="px-4 py-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded text-xs font-medium transition">
+              รีเซ็ตฟอร์ม
+            </button>
+            <button type="submit" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              <span>บันทึกและส่งคำขอ</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- Success Notification Box (Appears after submission) -->
+      <div id="submitSuccessCard" class="hidden max-w-4xl mx-auto bg-white border border-emerald-300 rounded-lg p-5 shadow-sm">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+          </div>
+          <div class="flex-1">
+            <h4 class="text-sm font-bold text-slate-900">ส่งคำขอโอนย้ายของเสียสำเร็จ</h4>
+            <p class="text-xs text-slate-600 mt-0.5">เลขที่คำขอ: <span id="lastSubmittedId" class="font-mono font-bold text-slate-900"></span></p>
+            <p class="text-xs text-slate-500 mt-1">คำขอถูกบันทึกเข้าระบบแล้ว และส่งต่อให้ผู้จัดการแผนกพิจารณาอนุมัติในขั้นตอนถัดไป</p>
+            <div id="emailSendStatus" class="mt-2 text-xs py-1.5 px-2.5 rounded border hidden"></div>
+            <div class="mt-3 flex gap-2">
+              <button onclick="resetAndFillAnother()" class="text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 px-4 py-1.5 rounded transition">
+                + กรอกคำขอใหม่
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Modal: Approval / Action Dialog -->
+  <div id="actionModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-lg border border-slate-300 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+        <div>
+          <h3 id="actionModalTitle" class="text-sm font-bold text-slate-900">พิจารณาคำขอ</h3>
+          <p class="text-[11px] text-slate-500 font-mono">เลขที่: <span id="actionReqId"></span></p>
+        </div>
+        <button onclick="closeActionModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <div class="bg-slate-50 p-3 rounded border border-slate-200 space-y-1">
+          <p><span class="text-slate-500">รายการ:</span> <span id="actionItemName" class="font-medium text-slate-900"></span></p>
+          <p><span class="text-slate-500">ปริมาณ:</span> <span id="actionQty" class="font-medium text-slate-900"></span></p>
+          <p><span class="text-slate-500">ผู้ขอส่ง:</span> <span id="actionRequester" class="font-medium text-slate-900"></span></p>
+        </div>
+
+        <div id="approvalActionFields" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อผู้ลงนาม/ผู้อนุมัติ <span class="text-red-500">*</span></label>
+            <input type="text" id="actionSignerName" placeholder="ระบุชื่อของคุณ" class="w-full border border-slate-300 rounded px-3 py-1.5 focus:outline-none focus:border-slate-800 text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">ความคิดเห็น / ข้อกำหนดเพิ่มเติม (ถ้ามี)</label>
+            <textarea id="actionComments" rows="2" placeholder="ระบุความเห็น..." class="w-full border border-slate-300 rounded px-3 py-1.5 focus:outline-none focus:border-slate-800 text-xs"></textarea>
+          </div>
+        </div>
+
+        <div id="storageActionFields" class="space-y-3 hidden">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">ปริมาณที่รับจริง <span class="text-red-500">*</span></label>
+              <input type="number" step="any" id="actualReceivedQty" class="w-full border border-slate-300 rounded px-3 py-1.5 focus:outline-none focus:border-slate-800 text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">โซนจัดเก็บ (Storage Zone) <span class="text-red-500">*</span></label>
+              <input type="text" id="storageLocation" placeholder="เช่น Zone A-01" class="w-full border border-slate-300 rounded px-3 py-1.5 focus:outline-none focus:border-slate-800 text-xs">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">เจ้าหน้าที่ผู้รับเข้าคลัง <span class="text-red-500">*</span></label>
+            <input type="text" id="receiverName" placeholder="ชื่อผู้ตรวจรับ" class="w-full border border-slate-300 rounded px-3 py-1.5 focus:outline-none focus:border-slate-800 text-xs">
+          </div>
+        </div>
+
+        <div id="actionModalButtons" class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: PDF Document Preview -->
+  <div id="pdfModalContainer" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto no-print">
+    <div class="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto relative border border-slate-300">
+      
+      <button onclick="closePrintPreview()" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 p-1 rounded transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Printable Area -->
+      <div id="printableArea" class="p-6 sm:p-8 bg-white text-slate-900 font-sans">
+        <div class="border border-slate-400 p-6 rounded space-y-6">
+          
+          <div class="flex justify-between items-start border-b border-slate-400 pb-4">
+            <div>
+              <h1 class="text-base font-bold tracking-wide">ใบขอโอนย้ายของเสียเข้าโรงจัดเก็บ</h1>
+              <p class="text-[11px] text-slate-500">WASTE TRANSFER REQUEST & APPROVAL FORM</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs font-bold font-mono">เลขที่เอกสาร: <span id="pdf_id"></span></p>
+              <p class="text-[11px] text-slate-500">วันที่ส่งคำขอ: <span id="pdf_date"></span></p>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-xs font-bold bg-slate-100 p-1.5 px-2.5 border border-slate-200 mb-2">1. ข้อมูลผู้ขอส่ง (Requester Information)</h2>
+            <div class="grid grid-cols-2 gap-4 text-xs">
+              <div>
+                <p><span class="font-medium text-slate-500">ประเภทผู้ขอส่ง:</span> <span id="pdf_requester_type" class="text-slate-900"></span></p>
+                <p><span class="font-medium text-slate-500">รหัสผู้ขอส่ง:</span> <span id="pdf_requester_code" class="text-slate-900 font-mono"></span></p>
+                <p><span class="font-medium text-slate-500">ผู้ขอส่ง:</span> <span id="pdf_requester" class="text-slate-900"></span></p>
+              </div>
+              <div>
+                <p><span class="font-medium text-slate-500">แผนก:</span> <span id="pdf_dept" class="text-slate-900"></span></p>
+                <p><span class="font-medium text-slate-500">ผู้จัดการที่ระบุ:</span> <span id="pdf_mgr_assigned" class="text-slate-900"></span></p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-xs font-bold bg-slate-100 p-1.5 px-2.5 border border-slate-200 mb-2">2. รายการของเสียที่ขอส่ง (Waste Items)</h2>
+            <table class="w-full text-xs border border-slate-300">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-300 text-slate-600">
+                  <th class="p-2 border-r border-slate-300 text-center w-10">ลำดับ</th>
+                  <th class="p-2 border-r border-slate-300 text-left">ประเภทของเสีย</th>
+                  <th class="p-2 border-r border-slate-300 text-left">ชื่อหรือรายละเอียดของเสีย</th>
+                  <th class="p-2 border-r border-slate-300 text-right">ปริมาณ</th>
+                  <th class="p-2 border-r border-slate-300 text-left">ภาชนะบรรจุ</th>
+                  <th class="p-2 text-left">ข้อมูล MECP</th>
+                </tr>
+              </thead>
+              <tbody id="pdf_items_tbody">
+                <!-- Items list -->
+              </tbody>
+            </table>
+            <div class="mt-2 text-xs">
+              <p><span class="font-medium text-slate-500">ข้อควรระวัง / บริเวณจุดพักของ:</span> <span id="pdf_notes" class="text-slate-900"></span></p>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-xs font-bold bg-slate-100 p-1.5 px-2.5 border border-slate-200 mb-2">3. ประวัติการพิจารณาอนุมัติ (Approval Chain)</h2>
+            <table class="w-full text-xs border border-slate-300">
+              <tr class="bg-slate-50 border-b border-slate-300 text-slate-600">
+                <th class="p-2 border-r border-slate-300 text-left">ขั้นตอน</th>
+                <th class="p-2 border-r border-slate-300 text-left">ผู้พิจารณา</th>
+                <th class="p-2 border-r border-slate-300 text-center">ผลการพิจารณา</th>
+                <th class="p-2 border-r border-slate-300 text-left">วันที่/เวลา</th>
+                <th class="p-2 text-left">ความคิดเห็น / เหตุผล</th>
+              </tr>
+              <tr class="border-b border-slate-200">
+                <td class="p-2 border-r border-slate-200 font-medium">1. ผู้จัดการแผนก</td>
+                <td class="p-2 border-r border-slate-200" id="pdf_mgr_name">-</td>
+                <td class="p-2 border-r border-slate-200 text-center font-semibold" id="pdf_mgr_status">-</td>
+                <td class="p-2 border-r border-slate-200" id="pdf_mgr_date">-</td>
+                <td class="p-2" id="pdf_mgr_comment">-</td>
+              </tr>
+              <tr class="border-b border-slate-200">
+                <td class="p-2 border-r border-slate-200 font-medium">2. ฝ่ายสิ่งแวดล้อม (EHS)</td>
+                <td class="p-2 border-r border-slate-200" id="pdf_ehs_name">-</td>
+                <td class="p-2 border-r border-slate-200 text-center font-semibold" id="pdf_ehs_status">-</td>
+                <td class="p-2 border-r border-slate-200" id="pdf_ehs_date">-</td>
+                <td class="p-2" id="pdf_ehs_comment">-</td>
+              </tr>
+            </table>
+          </div>
+
+          <div>
+            <h2 class="text-xs font-bold bg-slate-100 p-1.5 px-2.5 border border-slate-200 mb-2">4. บันทึกการรับเข้าโรงจัดเก็บจริง (Storage Facility Receiving)</h2>
+            <div class="grid grid-cols-2 gap-4 text-xs border border-slate-300 p-3 rounded">
+              <div>
+                <p><span class="font-medium text-slate-500">สถานะการรับ:</span> <span id="pdf_storage_status">-</span></p>
+                <p><span class="font-medium text-slate-500">ปริมาณที่ตรวจรับจริง:</span> <span id="pdf_storage_qty">-</span></p>
+              </div>
+              <div>
+                <p><span class="font-medium text-slate-500">โซนจัดเก็บ:</span> <span id="pdf_storage_zone">-</span></p>
+                <p><span class="font-medium text-slate-500">ผู้ตรวจรับเข้าคลัง:</span> <span id="pdf_storage_user">-</span></p>
+                <p><span class="font-medium text-slate-500">วันที่รับเข้าจริง:</span> <span id="pdf_storage_date">-</span></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-6 pt-4 text-center text-xs">
+            <div>
+              <div class="border-b border-slate-400 pb-7 mb-1"></div>
+              <p class="font-medium text-slate-800">ผู้ขอส่งของเสีย</p>
+              <p class="text-[10px] text-slate-400">วันที่: .......................................</p>
+            </div>
+            <div>
+              <div class="border-b border-slate-400 pb-7 mb-1"></div>
+              <p class="font-medium text-slate-800">ผู้จัดการแผนก / EHS</p>
+              <p class="text-[10px] text-slate-400">วันที่: .......................................</p>
+            </div>
+            <div>
+              <div class="border-b border-slate-400 pb-7 mb-1"></div>
+              <p class="font-medium text-slate-800">เจ้าหน้าที่โรงจัดเก็บ</p>
+              <p class="text-[10px] text-slate-400">วันที่: .......................................</p>
+            </div>
+          </div>
+
+          <div class="no-print pt-4 flex justify-end gap-2 border-t border-slate-200 mt-4">
+            <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded text-xs font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> พิมพ์ / บันทึก PDF
+            </button>
+            <button onclick="closePrintPreview()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded text-xs font-medium transition">
+              ปิดหน้าต่าง
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="employees.js"></script>
+  <script>
+    let wasteItemCounter = 0;
+
+    const MECP_STATUS_OPTIONS = [
+      "Create",
+      "Pending approval from TCC review",
+      "Pending approval from Manager review",
+      "Pending approval from Info verification",
+      "Pending approval from Committee approval",
+      "Approval Completed",
+      "Pending approval from BOI - Wating document from PCM",
+      "Waiting PCM provide evidence",
+      "Finding vendor / confirm price selling",
+      "Wating vendor move-out",
+      "Waiting TAX submit letter to RD",
+      "Waiting owner's assets provide evidence",
+      "Waiting EHS provide evidencec for manage as waste",
+      "Waiting prepare accounting document by ACT",
+      "Waiting record transaction by SSC",
+      "Completed process"
+    ];
+
+    function toggleMecpFields(id, isMecp) {
+      const container = document.getElementById(`mecp_fields_${id}`);
+      const codeInput = document.getElementById(`mecp_code_${id}`);
+      const statusSelect = document.getElementById(`mecp_status_${id}`);
+      if (isMecp === 'YES') {
+        if (container) container.classList.remove('hidden');
+        if (codeInput) codeInput.setAttribute('required', 'required');
+        if (statusSelect) statusSelect.setAttribute('required', 'required');
+      } else {
+        if (container) container.classList.add('hidden');
+        if (codeInput) {
+          codeInput.removeAttribute('required');
+          codeInput.value = '';
+        }
+        if (statusSelect) {
+          statusSelect.removeAttribute('required');
+          statusSelect.value = '';
+        }
+      }
+    }
+
+    function addWasteItem(initial = {}) {
+      wasteItemCounter++;
+      const id = wasteItemCounter;
+      const container = document.getElementById('waste_items_container');
+      if (!container) return;
+
+      const isMecpInitial = initial.isMecp === 'YES' ? 'YES' : 'NO';
+      const statusOptionsHtml = MECP_STATUS_OPTIONS.map(opt => 
+        `<option value="${opt}" ${initial.mecpStatus === opt ? 'selected' : ''}>${opt}</option>`
+      ).join('');
+
+      const itemCard = document.createElement('div');
+      itemCard.id = `waste_row_${id}`;
+      itemCard.className = 'waste-item-row p-3.5 bg-slate-50 border border-slate-300 rounded-lg space-y-3 relative transition hover:border-slate-400';
+      itemCard.innerHTML = `
+        <div class="flex items-center justify-between pb-2 border-b border-slate-200/80">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-slate-800 text-white text-[11px] font-bold flex items-center justify-center item-index-badge">${id}</span>
+            <span class="text-xs font-bold text-slate-800">รายการของเสีย</span>
+          </div>
+          <button type="button" onclick="removeWasteItem(${id})" class="remove-item-btn text-slate-400 hover:text-red-600 p-1 rounded transition text-xs flex items-center gap-1" title="ลบรายการนี้">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span class="text-[11px]">ลบรายการ</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-3">
+            <label class="block text-xs font-medium text-slate-700 mb-1">ประเภทของเสีย <span class="text-red-500">*</span></label>
+            <select name="item_category" required class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 bg-white focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+              <option value="ของเสียอันตราย" ${initial.category === 'ของเสียอันตราย' ? 'selected' : ''}>ของเสียอันตราย (Hazardous)</option>
+              <option value="ของเสียไม่อันตราย" ${initial.category === 'ของเสียไม่อันตราย' ? 'selected' : ''}>ของเสียไม่อันตราย (Non-Hazardous)</option>
+              <option value="ของเสียรีไซเคิล" ${initial.category === 'ของเสียรีไซเคิล' ? 'selected' : ''}>ของเสียรีไซเคิล (Recyclable)</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อหรือรายละเอียดของเสีย <span class="text-red-500">*</span></label>
+            <input type="text" name="item_name" required value="${initial.itemName || ''}" placeholder="เช่น ถังสารเคมี, ผ้าเปื้อนน้ำมัน..." class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-medium text-slate-700 mb-1">ปริมาณที่ขอส่ง <span class="text-red-500">*</span></label>
+            <input type="number" name="item_qty" required min="0.01" step="any" value="${initial.quantity || ''}" placeholder="0.00" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-medium text-slate-700 mb-1">หน่วยนับ <span class="text-red-500">*</span></label>
+            <select name="item_unit" required class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 bg-white focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+              <option value="กิโลกรัม (kg)" ${initial.unit === 'กิโลกรัม (kg)' ? 'selected' : ''}>กิโลกรัม (kg)</option>
+              <option value="ตัน (Tons)" ${initial.unit === 'ตัน (Tons)' ? 'selected' : ''}>ตัน (Tons)</option>
+              <option value="ลิตร (Liters)" ${initial.unit === 'ลิตร (Liters)' ? 'selected' : ''}>ลิตร (Liters)</option>
+              <option value="ถัง (Drums)" ${initial.unit === 'ถัง (Drums)' ? 'selected' : ''}>ถัง (Drums)</option>
+              <option value="ชิ้น (Pieces)" ${initial.unit === 'ชิ้น (Pieces)' ? 'selected' : ''}>ชิ้น (Pieces)</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-medium text-slate-700 mb-1">ภาชนะบรรจุ <span class="text-red-500">*</span></label>
+            <input type="text" name="item_packaging" required value="${initial.packaging || ''}" placeholder="เช่น ถัง 200L, ถุง BigBag" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+          </div>
+        </div>
+
+        <!-- MECP Section -->
+        <div class="pt-2 border-t border-slate-200/70">
+          <div class="bg-white/80 p-3 rounded border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <label class="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5 text-blue-600"></i>
+                <span>ของเสียนี้เป็น MANAGEMENT OF EXCESS COMPANY PROPERTY (MECP) หรือไม่?</span>
+              </label>
+              <div class="flex items-center gap-4 text-xs">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="item_is_mecp_${id}" value="NO" ${isMecpInitial === 'NO' ? 'checked' : ''} onchange="toggleMecpFields(${id}, 'NO')" class="text-slate-800 focus:ring-slate-800">
+                  <span class="text-slate-700">ไม่ใช่</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="item_is_mecp_${id}" value="YES" ${isMecpInitial === 'YES' ? 'checked' : ''} onchange="toggleMecpFields(${id}, 'YES')" class="text-blue-700 focus:ring-blue-700">
+                  <span class="font-bold text-blue-800">ใช่</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Conditional MECP Inputs -->
+            <div id="mecp_fields_${id}" class="${isMecpInitial === 'YES' ? '' : 'hidden'} grid grid-cols-1 md:grid-cols-12 gap-3 pt-1 border-t border-blue-100">
+              <div class="md:col-span-5">
+                <label class="block text-xs font-medium text-blue-900 mb-1">รหัส MECP <span class="text-red-500">*</span></label>
+                <input type="text" id="mecp_code_${id}" name="item_mecp_code" value="${initial.mecpCode || ''}" placeholder="เช่น MECP-2026-001" class="w-full border border-blue-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition text-xs bg-white">
+              </div>
+              <div class="md:col-span-7">
+                <label class="block text-xs font-medium text-blue-900 mb-1">สถานะ MECP (Status) <span class="text-red-500">*</span></label>
+                <select id="mecp_status_${id}" name="item_mecp_status" class="w-full border border-blue-300 rounded px-3 py-2 text-slate-900 bg-white focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition text-xs">
+                  <option value="">-- เลือกสถานะ MECP --</option>
+                  ${statusOptionsHtml}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(itemCard);
+      updateItemBadges();
+      lucide.createIcons();
+    }
+
+    function removeWasteItem(id) {
+      const container = document.getElementById('waste_items_container');
+      const rows = container.querySelectorAll('.waste-item-row');
+      if (rows.length <= 1) {
+        alert('ต้องมีรายการของเสียอย่างน้อย 1 รายการ');
+        return;
+      }
+      const el = document.getElementById(`waste_row_${id}`);
+      if (el) el.remove();
+      updateItemBadges();
+    }
+
+    function updateItemBadges() {
+      const container = document.getElementById('waste_items_container');
+      if (!container) return;
+      const rows = container.querySelectorAll('.waste-item-row');
+      rows.forEach((row, idx) => {
+        const badge = row.querySelector('.item-index-badge');
+        if (badge) badge.innerText = idx + 1;
+      });
+    }
+
+    function getFormWasteItems() {
+      const container = document.getElementById('waste_items_container');
+      const rows = container.querySelectorAll('.waste-item-row');
+      const items = [];
+      rows.forEach(row => {
+        const cat = row.querySelector('[name="item_category"]').value;
+        const name = row.querySelector('[name="item_name"]').value.trim();
+        const qty = parseFloat(row.querySelector('[name="item_qty"]').value);
+        const unit = row.querySelector('[name="item_unit"]').value;
+        const pkg = row.querySelector('[name="item_packaging"]').value.trim();
+        
+        // MECP fields
+        const isMecpRadio = row.querySelector('input[type="radio"][value="YES"]:checked');
+        const isMecp = isMecpRadio ? 'YES' : 'NO';
+        const mecpCodeInput = row.querySelector('[name="item_mecp_code"]');
+        const mecpStatusSelect = row.querySelector('[name="item_mecp_status"]');
+        const mecpCode = isMecp === 'YES' && mecpCodeInput ? mecpCodeInput.value.trim() : '';
+        const mecpStatus = isMecp === 'YES' && mecpStatusSelect ? mecpStatusSelect.value : '';
+
+        if (name) {
+          items.push({
+            category: cat,
+            itemName: name,
+            quantity: qty,
+            unit: unit,
+            packaging: pkg,
+            isMecp: isMecp,
+            mecpCode: mecpCode,
+            mecpStatus: mecpStatus
+          });
+        }
+      });
+      return items;
+    }
+
+    function handleEmployeeCodeInput(code) {
+      if (!code) return;
+      const cleanCode = code.trim().toUpperCase();
+      if (typeof EMPLOYEES_MAP !== 'undefined' && EMPLOYEES_MAP[cleanCode]) {
+        const nameInput = document.getElementById('req_name');
+        if (nameInput) {
+          nameInput.value = EMPLOYEES_MAP[cleanCode];
+        }
+      }
+    }
+
+    const STORAGE_KEY = 'waste_transfer_requests_data_v1';
+    
+    const INITIAL_DATA = [
+      {
+        id: 'WTR-202611-001',
+        createdAt: '2026-11-26 09:30',
+        requesterType: 'พนักงาน',
+        requesterCode: 'TP01049',
+        requester: 'สมชาย รักงาน',
+        department: 'RPD1',
+        managerAssigned: 'คุณวิชัย (ผจก.RPD1)',
+        category: 'ของเสียอันตราย',
+        itemName: 'กากน้ำมันหล่อลื่นใช้แล้ว (Used Oil)',
+        quantity: 200,
+        unit: 'ลิตร (Liters)',
+        packaging: 'ถังเหล็ก 200L (1 ถัง)',
+        notes: 'นำออกจากไลน์ A โซนหลังโรงงาน',
+        status: 'WAITING_MANAGER',
+        managerApproval: null,
+        ehsApproval: null,
+        storageReceiving: null
+      },
+      {
+        id: 'WTR-202611-002',
+        createdAt: '2026-11-26 10:15',
+        requesterType: 'พนักงาน',
+        requesterCode: 'TP00891',
+        requester: 'กานดา ช่างซ่อม',
+        department: 'MNTR',
+        managerAssigned: 'คุณสุชาติ (ผจก.MNTR)',
+        category: 'ของเสียรีไซเคิล',
+        itemName: 'แผงวงจรและหม้อแปลงเก่า',
+        quantity: 45,
+        unit: 'กิโลกรัม (kg)',
+        packaging: 'กล่องพลาสติกทนทาน',
+        notes: 'จากการเปลี่ยนตู้ Control ตู้ 3',
+        status: 'WAITING_EHS',
+        managerApproval: {
+          approver: 'คุณสุชาติ (ผจก.MNTR)',
+          status: 'APPROVED',
+          date: '2026-11-26 11:00',
+          comments: 'อนุมัติเรียบร้อย อุปกรณ์เสื่อมสภาพจริง'
+        },
+        ehsApproval: null,
+        storageReceiving: null
+      },
+      {
+        id: 'WTR-202611-003',
+        createdAt: '2026-11-25 14:00',
+        requesterType: 'บริษัทคู่ค้า',
+        requesterCode: 'CL00308',
+        requester: 'นายสุวิทย์ มั่นคง',
+        department: 'บริษัท คลีนโปร คอนแทรคเตอร์ จำกัด',
+        managerAssigned: 'ดร.สมบัติ (ผจก.QC)',
+        category: 'ของเสียอันตราย',
+        itemName: 'สารละลายกรดเกลือเจือจาง',
+        quantity: 30,
+        unit: 'ลิตร (Liters)',
+        packaging: 'แกลลอนพลาสติก HDPE',
+        notes: 'หมดอายุการใช้งาน มีการปิดผนึกมิดชิด',
+        status: 'WAITING_STORAGE',
+        managerApproval: {
+          approver: 'ดร.สมบัติ (ผจก.QC)',
+          status: 'APPROVED',
+          date: '2026-11-25 14:30',
+          comments: 'อนุมัติให้ส่งกำจัดตามระเบียบ'
+        },
+        ehsApproval: {
+          approver: 'จป.วิชาชีพ เอกชัย',
+          status: 'APPROVED',
+          date: '2026-11-25 15:45',
+          comments: 'ตรวจเช็ค SDS และฉลากสารเคมีแล้ว ถูกต้องตามมาตรฐาน'
+        },
+        storageReceiving: null
+      },
+      {
+        id: 'WTR-202611-004',
+        createdAt: '2026-11-24 11:20',
+        requesterType: 'พนักงาน',
+        requesterCode: 'TP01100',
+        requester: 'นารี ปลอดภัย',
+        department: 'QC',
+        managerAssigned: 'คุณวิชัย (ผจก.QC)',
+        category: 'ของเสียไม่อันตราย',
+        itemName: 'ถุงบิ๊กแบ็กเปื้อนสารเคมี',
+        quantity: 15,
+        unit: 'ชิ้น (Pieces)',
+        packaging: 'มัดรวม 3 มัด',
+        notes: 'กองไว้จุดเก็บพักชั่วคราว',
+        status: 'COMPLETED',
+        managerApproval: {
+          approver: 'คุณวิชัย',
+          status: 'APPROVED',
+          date: '2026-11-24 13:00',
+          comments: 'อนุมัติ'
+        },
+        ehsApproval: {
+          approver: 'จป.วิชาชีพ เอกชัย',
+          status: 'APPROVED',
+          date: '2026-11-24 14:15',
+          comments: 'อนุมัติ'
+        },
+        storageReceiving: {
+          receiver: 'ประสิทธิ์ (คลังสินค้า)',
+          actualQty: 15,
+          location: 'Zone C-04',
+          date: '2026-11-24 16:00',
+          notes: 'ตรวจนับครบถ้วน สภาพเรียบร้อย'
+        }
+      }
+    ];
+
+    // Mapping of managers by department with email addresses
+    const MANAGERS_BY_DEPT = {
+      'RPD1': [
+        { name: 'สุกิจ ใจยินดี', email: 'sukit.jaiy@agc.com' },
+        { name: 'ประหยัด ไกลกล', email: 'prayad.klai@agc.com' }
+      ],
+      'RPD2': [
+        { name: 'ปราโมทย์ อำพนธ์', email: 'pramote.amph@agc.com' },
+        { name: 'ธีรพัฒน์ ศักดา', email: 'teerapat.sakda@agc.com' }
+      ],
+      'RPD2 (MTP3)': [
+        { name: 'สรวิชญ์ อยู่เย็น', email: 'sorawit.yooy@agc.com' }
+      ],
+      'MNTR': [
+        { name: 'พิทาน ไกรลพ', email: 'pithan.krai@agc.com' },
+        { name: 'จักรกฤษณ์ คงศาศวัต', email: 'chakkrit.kong@agc.com' },
+        { name: 'ชาญณรงค์ ยุทธวารี', email: 'channarong.yoot@agc.com' },
+        { name: 'นฤพล แย้มโกสุม', email: 'naruephol.yamk@agc.com' }
+      ],
+      'HRA': [
+        { name: 'เตือนใจ เสียงประเสริฐ', email: 'tuanjai.sean@agc.com' }
+      ],
+      'EHS': [
+        { name: 'กัญจน์รัชฐาน์ อนุพันธ์', email: 'kanrattha.anup@agc.com' },
+        { name: 'เจนณรงค์ หนูมา (Admin)', email: 'jennarong.noom@agc.com' }
+      ],
+      'QC': [
+        { name: 'รัตน์ โรจนาปิยาวงศ์', email: 'rat.rojj@agc.com' }
+      ],
+      'PMO2': [
+        { name: 'ชุติพนธ์ พลเดช', email: 'chutiphon.pold@agc.com' }
+      ],
+      'CC': [
+        { name: 'ณัฐพร บริสุทธิ์เพ็ชร์', email: 'nattaporn.bori@agc.com' }
+      ],
+      'LOG': [
+        { name: 'สกุลโรจน์ ปราณีตพลกรัง', email: 'sakulroj.pran@agc.com' }
+      ],
+      'Others': [
+        { name: 'เจนณรงค์ หนูมา (Admin)', email: 'jennarong.noom@agc.com' }
+      ]
+    };
+
+    // --- Power Automate Webhook Configuration ---
+    // นำ HTTP POST URL ที่ได้จาก Trigger "When an HTTP request is received" ใน Power Automate มาใส่ตรงนี้
+    const POWER_AUTOMATE_WEBHOOK_URL = 'https://default90c56ca2d89245ce810d6cf368facd.b3.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/06/workflows/8e9b9191f9144f7c8f5525d68bfa1073/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=cIFLUWnbVbsx8l_NBv67ICqmC9zPc_ItErAuQYpGM0Q';
+
+    let currentRole = 'admin';
+    let selectedRequest = null;
+
+    function updateManagerOptions(dept) {
+      const managerSelect = document.getElementById('req_manager');
+      const manualContainer = document.getElementById('req_manager_manual_container');
+      const manualInput = document.getElementById('req_manager_manual');
+      const manualEmail = document.getElementById('req_manager_manual_email');
+      const emailDisplay = document.getElementById('req_manager_email_display');
+      const emailVal = document.getElementById('req_manager_email_val');
+
+      managerSelect.innerHTML = '';
+      if (manualContainer) manualContainer.classList.add('hidden');
+      if (manualInput) {
+        manualInput.removeAttribute('required');
+        manualInput.value = '';
+      }
+      if (manualEmail) manualEmail.value = '';
+      if (emailDisplay) emailDisplay.classList.add('hidden');
+
+      if (!dept) {
+        managerSelect.innerHTML = '<option value="">-- กรุณาเลือกแผนกก่อน --</option>';
+        return;
+      }
+
+      if (dept === 'VENDOR') {
+        managerSelect.innerHTML = '<option value="">-- เลือกผู้อนุมัติประจำแผนก / ผู้จัดการ --</option>';
+        Object.keys(MANAGERS_BY_DEPT).forEach(d => {
+          MANAGERS_BY_DEPT[d].forEach(mgr => {
+            managerSelect.innerHTML += `<option value="${mgr.name}" data-email="${mgr.email}">${d}: ${mgr.name}</option>`;
+          });
+        });
+        managerSelect.innerHTML += '<option value="CUSTOM" data-email="">ระบุชื่อผู้อนุมัติอื่น ๆ...</option>';
+        return;
+      }
+
+      const list = MANAGERS_BY_DEPT[dept];
+      if (list && list.length > 0) {
+        managerSelect.innerHTML = '<option value="">-- เลือกผู้อนุมัติประจำแผนก --</option>';
+        list.forEach(mgr => {
+          managerSelect.innerHTML += `<option value="${mgr.name}" data-email="${mgr.email}">${mgr.name}</option>`;
+        });
+        // Auto select if only 1 manager
+        if (list.length === 1) {
+          managerSelect.value = list[0].name;
+        }
+        managerSelect.innerHTML += '<option value="CUSTOM" data-email="">ระบุชื่อผู้อนุมัติอื่น ๆ...</option>';
+      } else {
+        managerSelect.innerHTML = '<option value="CUSTOM" data-email="">ระบุชื่อผู้อนุมัติเอง</option>';
+        manualContainer.classList.remove('hidden');
+        manualInput.setAttribute('required', 'required');
+        manualInput.focus();
+      }
+      lucide.createIcons();
+    }
+
+    function handleManagerSelectChange(val) {
+      const managerSelect = document.getElementById('req_manager');
+      const selectedOption = managerSelect.options[managerSelect.selectedIndex];
+      const email = selectedOption ? selectedOption.getAttribute('data-email') : '';
+
+      const manualContainer = document.getElementById('req_manager_manual_container');
+      const manualInput = document.getElementById('req_manager_manual');
+
+      if (val === 'CUSTOM') {
+        manualContainer.classList.remove('hidden');
+        manualInput.setAttribute('required', 'required');
+        manualInput.focus();
+      } else {
+        manualContainer.classList.add('hidden');
+        manualInput.removeAttribute('required');
+        manualInput.value = '';
+      }
+      lucide.createIcons();
+    }
+
+    function handleDeptChange(val) {
+      const otherContainer = document.getElementById('req_dept_other_container');
+      const otherInput = document.getElementById('req_dept_other');
+      if (val === 'Others') {
+        otherContainer.classList.remove('hidden');
+        otherInput.setAttribute('required', 'required');
+        otherInput.focus();
+      } else {
+        otherContainer.classList.add('hidden');
+        otherInput.removeAttribute('required');
+        otherInput.value = '';
+      }
+
+      // Trigger Manager filter by Department
+      updateManagerOptions(val);
+    }
+
+    function handleRequesterTypeChange(type) {
+      const codeLabel = document.getElementById('req_code_label');
+      const codeInput = document.getElementById('req_code');
+      const nameLabel = document.getElementById('req_name_label');
+      const nameInput = document.getElementById('req_name');
+      const deptLabel = document.getElementById('req_dept_label');
+      const deptSelect = document.getElementById('req_dept');
+      const companyInput = document.getElementById('req_company');
+      const otherContainer = document.getElementById('req_dept_other_container');
+      const otherInput = document.getElementById('req_dept_other');
+
+      if (type === 'บริษัทคู่ค้า') {
+        codeLabel.innerHTML = 'รหัสคู่ค้า (Vendor Code) <span class="text-red-500">*</span>';
+        codeInput.placeholder = 'เช่น CL00000';
+        nameLabel.innerHTML = 'ชื่อผู้ติดต่อ / ผู้ขอส่ง <span class="text-red-500">*</span>';
+        nameInput.placeholder = 'เช่น นายสมศักดิ์ ทองดี';
+
+        // Switch department dropdown to text input for company name
+        deptLabel.innerHTML = 'ชื่อบริษัทคู่ค้า (Company Name) <span class="text-red-500">*</span>';
+        deptSelect.classList.add('hidden');
+        deptSelect.removeAttribute('required');
+        otherContainer.classList.add('hidden');
+        otherInput.removeAttribute('required');
+
+        companyInput.classList.remove('hidden');
+        companyInput.setAttribute('required', 'required');
+
+        // Allow vendor to choose manager from all departments
+        updateManagerOptions('VENDOR');
+      } else {
+        codeLabel.innerHTML = 'รหัสพนักงาน (Employee ID) <span class="text-red-500">*</span>';
+        codeInput.placeholder = 'เช่น TP00000';
+        nameLabel.innerHTML = 'ชื่อ-นามสกุล ผู้ขอส่ง <span class="text-red-500">*</span>';
+        nameInput.placeholder = 'เช่น สมชาย ใจดี';
+
+        // Switch back to department dropdown
+        deptLabel.innerHTML = 'แผนก / ฝ่ายสังกัด <span class="text-red-500">*</span>';
+        companyInput.classList.add('hidden');
+        companyInput.removeAttribute('required');
+        deptSelect.classList.remove('hidden');
+        deptSelect.setAttribute('required', 'required');
+        handleDeptChange(deptSelect.value);
+      }
+    }
+
+    function switchView(viewName) {
+      const viewForm = document.getElementById('viewForm');
+      const viewDashboard = document.getElementById('viewDashboard');
+      const navFormBtn = document.getElementById('navFormBtn');
+      const navDashboardBtn = document.getElementById('navDashboardBtn');
+
+      if (viewName === 'form') {
+        viewForm.classList.remove('hidden');
+        viewDashboard.classList.add('hidden');
+        
+        navFormBtn.className = 'px-3 py-1.5 rounded-md font-medium transition bg-white text-slate-900 shadow-sm flex items-center gap-1.5';
+        navDashboardBtn.className = 'px-3 py-1.5 rounded-md font-medium transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+      } else {
+        viewForm.classList.add('hidden');
+        viewDashboard.classList.remove('hidden');
+
+        navFormBtn.className = 'px-3 py-1.5 rounded-md font-medium transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5';
+        navDashboardBtn.className = 'px-3 py-1.5 rounded-md font-medium transition bg-white text-slate-900 shadow-sm flex items-center gap-1.5';
+
+        renderStats();
+        renderTable();
+      }
+      lucide.createIcons();
+    }
+
+    function getStoredData() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (!data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
+        return INITIAL_DATA;
+      }
+      return JSON.parse(data);
+    }
+
+    function saveStoredData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      if (document.getElementById('stat-total')) {
+        renderStats();
+        renderTable();
+      }
+    }
+
+    function resetDemoData() {
+      if (confirm('คุณต้องการรีเซ็ตข้อมูลตัวอย่างกลับเป็นค่าเริ่มต้นหรือไม่?')) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
+        renderStats();
+        renderTable();
+      }
+    }
+
+    function changeRole(role) {
+      currentRole = role;
+      renderTable();
+    }
+
+    function getStatusBadge(status) {
+      switch(status) {
+        case 'WAITING_MANAGER':
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                    รอ ผจก. อนุมัติ
+                  </span>`;
+        case 'WAITING_EHS':
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-50 text-indigo-800 border border-indigo-200">
+                    รอ EHS อนุมัติ
+                  </span>`;
+        case 'WAITING_STORAGE':
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-800 border border-blue-200">
+                    อนุมัติแล้ว (รอรับเข้า)
+                  </span>`;
+        case 'COMPLETED':
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    รับเข้าคลังแล้ว
+                  </span>`;
+        case 'REJECTED_MANAGER':
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-red-50 text-red-800 border border-red-200">
+                    ไม่อนุมัติ (ผจก.)
+                  </span>`;
+        case 'REJECTED_EHS':
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-red-50 text-red-800 border border-red-200">
+                    ไม่อนุมัติ (EHS)
+                  </span>`;
+        default:
+          return `<span class="px-2 py-0.5 rounded text-[11px] bg-slate-100 text-slate-700">${status}</span>`;
+      }
+    }
+
+    function renderStats() {
+      const data = getStoredData();
+      document.getElementById('stat-total').innerText = data.length;
+      document.getElementById('stat-manager').innerText = data.filter(d => d.status === 'WAITING_MANAGER').length;
+      document.getElementById('stat-ehs').innerText = data.filter(d => d.status === 'WAITING_EHS').length;
+      document.getElementById('stat-storage').innerText = data.filter(d => d.status === 'WAITING_STORAGE').length;
+      if (document.getElementById('stat-completed')) {
+        document.getElementById('stat-completed').innerText = data.filter(d => d.status === 'COMPLETED').length;
+      }
+    }
+
+    function filterByStatus(status) {
+      document.getElementById('statusFilter').value = status;
+      renderTable();
+    }
+
+    function getTeamsShareUrl(item) {
+      const currentUrl = window.location.href.split('?')[0].split('#')[0];
+      const approveUrl = `${currentUrl}?id=${encodeURIComponent(item.id)}&action=approve`;
+      return `https://teams.microsoft.com/share?href=${encodeURIComponent(approveUrl)}&msgText=${encodeURIComponent(`ขออนุมัติคำขอโอนย้ายของเสียเข้าโรงจัดเก็บ เลขที่ ${item.id} | รายการ: ${item.itemName} (${item.quantity} ${item.unit}) โดย ${item.requester} (${item.department})`)}`;
+    }
+
+    function renderActionButtons(item) {
+      let buttons = `
+        <a href="${getTeamsShareUrl(item)}" target="_blank" title="แชร์เข้า Microsoft Teams" class="px-2 py-1 bg-[#464EB8] hover:bg-[#3b429f] text-white rounded transition text-xs flex items-center gap-1 font-medium shadow-2xs">
+          <i data-lucide="messages-square" class="w-3 h-3"></i> <span>Teams</span>
+        </a>
+        <button onclick="viewAndPrintPDF('${item.id}')" title="พิมพ์ใบคำขอ" class="px-2 py-1 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 rounded transition text-xs flex items-center gap-1">
+          <i data-lucide="printer" class="w-3 h-3 text-slate-500"></i> <span>PDF</span>
+        </button>
+      `;
+
+      if (item.status === 'WAITING_MANAGER' && (currentRole === 'manager' || currentRole === 'admin')) {
+        buttons += `
+          <button onclick="openApprovalModal('${item.id}', 'manager')" class="px-2 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-medium transition">
+            ผจก. พิจารณา
+          </button>
+        `;
+      }
+
+      if (item.status === 'WAITING_EHS' && (currentRole === 'ehs' || currentRole === 'admin')) {
+        buttons += `
+          <button onclick="openApprovalModal('${item.id}', 'ehs')" class="px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs font-medium transition">
+            EHS พิจารณา
+          </button>
+        `;
+      }
+
+      if (item.status === 'WAITING_STORAGE' && (currentRole === 'storage' || currentRole === 'admin')) {
+        buttons += `
+          <button onclick="openStorageModal('${item.id}')" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-medium transition">
+            บันทึกรับเข้าคลัง
+          </button>
+        `;
+      }
+
+      return buttons;
+    }
+
+    function renderTable() {
+      const data = getStoredData();
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const statusFilter = document.getElementById('statusFilter').value;
+      const mgrFilter = document.getElementById('managerFilter') ? document.getElementById('managerFilter').value : 'all';
+
+      const filtered = data.filter(item => {
+        const matchSearch = item.id.toLowerCase().includes(search) ||
+                            item.requester.toLowerCase().includes(search) ||
+                            (item.requesterCode && item.requesterCode.toLowerCase().includes(search)) ||
+                            (item.requesterType && item.requesterType.toLowerCase().includes(search)) ||
+                            item.department.toLowerCase().includes(search) ||
+                            item.itemName.toLowerCase().includes(search);
+        const matchStatus = statusFilter === 'all' || item.status === statusFilter;
+        const matchManager = mgrFilter === 'all' || (item.managerAssigned && item.managerAssigned.includes(mgrFilter));
+        return matchSearch && matchStatus && matchManager;
+      });
+
+      document.getElementById('recordCount').innerText = `${filtered.length} / ${data.length} รายการ`;
+
+      const emptyEl = document.getElementById('emptyState');
+      const tableBody = document.getElementById('desktopTableBody');
+      const mobileList = document.getElementById('mobileListView');
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        tableBody.innerHTML = '';
+        mobileList.innerHTML = '';
+        return;
+      } else {
+        emptyEl.classList.add('hidden');
+      }
+
+      tableBody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-2.5 px-3">
+            <span class="font-mono font-medium text-slate-900 block">${item.id}</span>
+            <span class="text-[11px] text-slate-400">${item.createdAt}</span>
+          </td>
+          <td class="py-2.5 px-3">
+            <div class="flex items-center gap-1.5">
+              <span class="font-medium text-slate-900">${item.requester}</span>
+              ${item.requesterType === 'บริษัทคู่ค้า' ? '<span class="text-[10px] bg-amber-50 text-amber-700 px-1.5 py-0.2 rounded border border-amber-200">คู่ค้า</span>' : '<span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded">พนง.</span>'}
+            </div>
+            <div class="text-slate-500 text-[11px] font-mono">${item.requesterCode || '-'} • ${item.department}</div>
+          </td>
+          <td class="py-2.5 px-3">
+            <span class="font-medium text-slate-900 block">${item.itemName}</span>
+            <span class="text-slate-500">${item.category}</span>
+          </td>
+          <td class="py-2.5 px-3 text-right">
+            <span class="font-bold text-slate-900 font-mono">${item.quantity}</span>
+            <span class="text-slate-500 text-[11px] block">${item.unit}</span>
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            ${getStatusBadge(item.status)}
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <div class="flex items-center justify-center gap-1.5">
+              ${renderActionButtons(item)}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      mobileList.innerHTML = filtered.map(item => `
+        <div class="p-3.5 space-y-2">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="font-mono text-xs font-bold text-slate-900">${item.id}</span>
+              <p class="text-[11px] text-slate-400">${item.createdAt}</p>
+            </div>
+            <div>
+              ${getStatusBadge(item.status)}
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-1.5 mb-0.5">
+              ${item.requesterType === 'บริษัทคู่ค้า' ? '<span class="text-[10px] bg-amber-50 text-amber-700 px-1 rounded border border-amber-200">คู่ค้า</span>' : '<span class="text-[10px] bg-slate-100 text-slate-600 px-1 rounded">พนง.</span>'}
+              <span class="text-[11px] font-mono text-slate-500">${item.requesterCode || '-'}</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-xs">${item.itemName}</h4>
+            <p class="text-[11px] text-slate-600">ผู้ขอ: ${item.requester} (${item.department})</p>
+          </div>
+
+          <div class="flex justify-between items-center text-[11px] bg-slate-50 p-2 rounded border border-slate-200">
+            <div>
+              <span class="text-slate-500">ปริมาณ:</span>
+              <span class="font-bold text-slate-900 font-mono">${item.quantity} ${item.unit}</span>
+            </div>
+            <div>
+              <span class="text-slate-500">บรรจุ:</span>
+              <span class="text-slate-700">${item.packaging}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-1.5 pt-1">
+            ${renderActionButtons(item)}
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const data = getStoredData();
+      
+      const newId = `WTR-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(data.length + 1).padStart(3, '0')}`;
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const reqType = document.getElementById('req_type').value;
+      let deptValue = '';
+      if (reqType === 'บริษัทคู่ค้า') {
+        deptValue = document.getElementById('req_company').value.trim();
+      } else {
+        const selectedDept = document.getElementById('req_dept').value;
+        if (selectedDept === 'Others') {
+          const otherText = document.getElementById('req_dept_other').value.trim();
+          deptValue = otherText ? `Others (${otherText})` : 'Others';
+        } else {
+          deptValue = selectedDept;
+        }
+      }
+
+      // Resolve manager value & email
+      const mgrSelect = document.getElementById('req_manager');
+      const mgrSelectVal = mgrSelect.value;
+      const selectedOption = mgrSelect.options[mgrSelect.selectedIndex];
+      let managerVal = '';
+      let managerEmail = '';
+
+      if (mgrSelectVal === 'CUSTOM') {
+        managerVal = document.getElementById('req_manager_manual').value.trim();
+        managerEmail = document.getElementById('req_manager_manual_email').value.trim();
+      } else {
+        managerVal = mgrSelectVal;
+        managerEmail = selectedOption ? (selectedOption.getAttribute('data-email') || '') : '';
+      }
+
+      const items = getFormWasteItems();
+      if (!items || items.length === 0) {
+        alert('กรุณากรอกข้อมูลรายการของเสียอย่างน้อย 1 รายการ');
+        return;
+      }
+
+      // Main summary labels for backwards-compatibility & quick display
+      const mainItemName = items.length === 1 
+        ? items[0].itemName 
+        : `${items[0].itemName} และอื่นๆ (รวม ${items.length} รายการ)`;
+      const mainCategory = items.length === 1 
+        ? items[0].category 
+        : items.map(it => it.category).filter((v, i, a) => a.indexOf(v) === i).join(', ');
+      const totalQty = items.reduce((sum, it) => sum + (it.quantity || 0), 0);
+      const mainUnit = items[0].unit;
+      const mainPackaging = items.length === 1
+        ? items[0].packaging
+        : items.map(it => it.packaging).filter((v, i, a) => a.indexOf(v) === i).join(', ');
+
+      const newRequest = {
+        id: newId,
+        createdAt: dateStr,
+        requesterType: reqType,
+        requesterCode: document.getElementById('req_code').value.trim(),
+        requester: document.getElementById('req_name').value.trim(),
+        department: deptValue,
+        managerAssigned: managerVal,
+        managerEmail: managerEmail,
+        items: items, // All multi items
+        category: mainCategory,
+        itemName: mainItemName,
+        quantity: totalQty,
+        unit: mainUnit,
+        packaging: mainPackaging,
+        notes: document.getElementById('req_notes').value || '-',
+        status: 'WAITING_MANAGER',
+        managerApproval: null,
+        ehsApproval: null,
+        storageReceiving: null
+      };
+
+      data.unshift(newRequest);
+      saveStoredData(data);
+
+      document.getElementById('lastSubmittedId').innerText = newId;
+      document.getElementById('submitSuccessCard').classList.remove('hidden');
+      document.getElementById('wasteRequestForm').reset();
+      
+      // Reset items back to 1 empty row
+      document.getElementById('waste_items_container').innerHTML = '';
+      addWasteItem();
+
+      // Trigger Email Sending via EmailJS
+      sendApprovalEmail(newRequest);
+
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    async function sendApprovalEmail(req) {
+      const statusEl = document.getElementById('emailSendStatus');
+      statusEl.classList.remove('hidden');
+
+      if (!req.managerEmail) {
+        statusEl.className = 'mt-2 text-xs py-1.5 px-2.5 rounded border bg-amber-50 text-amber-800 border-amber-200';
+        statusEl.innerHTML = `⚠️ ไม่พบอีเมลผู้อนุมัติสำหรับรายการนี้ จึงไม่ได้ส่งอีเมลแจ้งเตือน`;
+        return;
+      }
+
+      // Check if Power Automate Webhook URL is configured
+      let approveUrl = '';
+      if (window.location.protocol === 'file:') {
+        const fullHref = window.location.href.split('?')[0].split('#')[0];
+        const baseHref = fullHref.substring(0, fullHref.lastIndexOf('/') + 1);
+        approveUrl = `${baseHref}admin.html?id=${encodeURIComponent(req.id)}&action=approve&role=manager&user=${encodeURIComponent(req.managerAssigned || '')}`;
+      } else {
+        const origin = window.location.origin;
+        const pathname = window.location.pathname;
+        const adminPath = pathname.substring(0, pathname.lastIndexOf('/') + 1) + 'admin.html';
+        approveUrl = `${origin}${adminPath}?id=${encodeURIComponent(req.id)}&action=approve&role=manager&user=${encodeURIComponent(req.managerAssigned || '')}`;
+      }
+      const teamsShareUrl = `https://teams.microsoft.com/share?href=${encodeURIComponent(approveUrl)}&msgText=${encodeURIComponent(`ขออนุมัติคำขอโอนย้ายของเสียเข้าโรงจัดเก็บ เลขที่ ${req.id} | รายการ: ${req.itemName} (${req.quantity} ${req.unit}) โดย ${req.requester} (${req.department})`)}`;
+      const teamsChatUrl = `https://teams.microsoft.com/l/chat/0/0?users=${encodeURIComponent(req.managerEmail || '')}&message=${encodeURIComponent(`เรียน ${req.managerAssigned},\n\nมีคำขอโอนย้ายของเสียเข้าโรงจัดเก็บใหม่รอการพิจารณาอนุมัติ:\n- เลขที่คำขอ: ${req.id}\n- ผู้ขอส่ง: ${req.requester} [${req.requesterCode || '-'}] (${req.department})\n- รายการของเสีย: ${req.itemName}\n- ปริมาณ: ${req.quantity} ${req.unit}\n- ภาชนะบรรจุ: ${req.packaging}\n\nคลิกเพื่อเปิดตรวจสอบและอนุมัติในระบบ: ${approveUrl}`)}`;
+
+      if (!POWER_AUTOMATE_WEBHOOK_URL || POWER_AUTOMATE_WEBHOOK_URL.trim() === '') {
+        statusEl.className = 'mt-3 text-xs py-2.5 px-3 rounded-lg border bg-slate-50 text-slate-800 border-slate-300';
+        statusEl.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="font-bold text-slate-900">แจ้งเตือนผู้อนุมัติผ่าน Microsoft Teams (${req.managerAssigned}):</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <a href="${teamsChatUrl}" target="_blank"
+                 class="bg-[#464EB8] hover:bg-[#3b429f] text-white px-3 py-1.5 rounded text-xs font-semibold shadow-xs transition inline-flex items-center gap-1.5">
+                <i data-lucide="messages-square" class="w-3.5 h-3.5"></i> แชทหาผู้จัดการใน Teams
+              </a>
+              <a href="${teamsShareUrl}" target="_blank"
+                 class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded text-xs font-semibold shadow-xs transition inline-flex items-center gap-1.5">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i> แชร์ลง Teams Channel / กลุ่มงาน
+              </a>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              💡 ปลอดภัย 100% ภายใต้ระบบ Microsoft 365 องค์กร: สามารถกดปุ่มเพื่อเปิดแอป Microsoft Teams บนมือถือหรือคอมพิวเตอร์ เพื่อส่งข้อความและลิงก์อนุมัติไปยังผู้จัดการหรือห้องแชทกลุ่มได้ทันที
+            </p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      // If Webhook URL is provided, send POST request to Power Automate
+      try {
+        statusEl.className = 'mt-3 text-xs py-2 px-3 rounded-lg border bg-blue-50 text-blue-800 border-blue-200';
+        statusEl.innerHTML = `กำลังส่งข้อมูลแจ้งเตือนไปยัง Microsoft Teams ของ ${req.managerAssigned}...`;
+
+        // Build item details formatted string for notification
+        const itemsFormatted = (req.items && req.items.length > 0)
+          ? req.items.map((it, idx) => {
+              const mecpText = it.isMecp === 'YES' ? ` [MECP: ${it.mecpCode} | ${it.mecpStatus}]` : '';
+              return `${idx + 1}. [${it.category}] ${it.itemName} (${it.quantity} ${it.unit}, ${it.packaging})${mecpText}`;
+            }).join('\n')
+          : `${req.itemName} (${req.quantity} ${req.unit}, ${req.packaging})`;
+
+        const response = await fetch(POWER_AUTOMATE_WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            to_email: req.managerEmail,
+            to_name: req.managerAssigned,
+            from_name: req.requester,
+            requester_code: req.requesterCode || '-',
+            department: req.department,
+            request_id: req.id,
+            item_name: itemsFormatted,
+            category: req.category,
+            quantity: `${req.quantity} ${req.unit}`,
+            packaging: req.packaging,
+            notes: req.notes || '-',
+            approve_url: approveUrl
+          })
+        });
+
+        if (response.ok) {
+          statusEl.className = 'mt-3 text-xs py-2.5 px-3 rounded-lg border bg-emerald-50 text-emerald-800 border-emerald-200';
+          statusEl.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="text-base">✅</span>
+              <div>
+                <p class="font-bold text-slate-900">ส่งแจ้งเตือนเข้า Microsoft Teams สำเร็จอัตโนมัติ!</p>
+                <p class="text-[11px] text-slate-600">ระบบได้ส่งข้อความพร้อมลิงก์อนุมัติไปยัง Teams แชทของ <strong>${req.managerAssigned}</strong> (<span class="font-mono text-blue-700">${req.managerEmail}</span>) เรียบร้อยแล้ว</p>
+              </div>
+            </div>
+          `;
+        } else {
+          throw new Error(`HTTP status ${response.status}`);
+        }
+      } catch (err) {
+        console.error('Power Automate Trigger failed:', err);
+        statusEl.className = 'mt-3 text-xs py-2 px-3 rounded-lg border bg-amber-50 text-amber-800 border-amber-200';
+        statusEl.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <span>⚠️ ไม่สามารถส่ง Teams อัตโนมัติได้ (${err.message})</span>
+              <a href="${teamsChatUrl}" target="_blank" class="bg-[#464EB8] text-white px-2 py-0.5 rounded text-[11px] font-medium">กดส่งใน Teams เอง</a>
+            </div>
+            <p class="text-[10px] text-slate-500">หากเปิดทดสอบบนเครื่อง Local อาจติด CORS แนะนำให้นำขึ้น GitHub Pages เพื่อใช้งานจริง</p>
+          </div>
+        `;
+      }
+    }
+
+    function resetAndFillAnother() {
+      document.getElementById('submitSuccessCard').classList.add('hidden');
+      document.getElementById('wasteRequestForm').reset();
+      handleDeptChange('');
+      handleManagerSelectChange('');
+      handleRequesterTypeChange('พนักงาน');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openApprovalModal(id, step) {
+      const data = getStoredData();
+      selectedRequest = data.find(d => d.id === id);
+      if (!selectedRequest) return;
+
+      document.getElementById('actionReqId').innerText = selectedRequest.id;
+      document.getElementById('actionItemName').innerText = selectedRequest.itemName;
+      document.getElementById('actionQty').innerText = `${selectedRequest.quantity} ${selectedRequest.unit}`;
+      document.getElementById('actionRequester').innerText = `${selectedRequest.requester} [${selectedRequest.requesterCode || '-'}] (${selectedRequest.department})`;
+
+      document.getElementById('approvalActionFields').classList.remove('hidden');
+      document.getElementById('storageActionFields').classList.add('hidden');
+      document.getElementById('actionComments').value = '';
+
+      if (step === 'manager') {
+        document.getElementById('actionModalTitle').innerText = 'ผู้จัดการแผนก: พิจารณาอนุมัติคำขอ';
+        document.getElementById('actionSignerName').value = selectedRequest.managerAssigned || 'ผู้จัดการแผนก';
+        document.getElementById('actionModalButtons').innerHTML = `
+          <button onclick="closeActionModal()" class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded text-xs font-medium">ยกเลิก</button>
+          <button onclick="submitApproval('manager', false)" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-medium">ไม่อนุมัติ (Reject)</button>
+          <button onclick="submitApproval('manager', true)" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-medium">อนุมัติ (Approve) ➡️ ส่ง EHS</button>
+        `;
+      } else if (step === 'ehs') {
+        document.getElementById('actionModalTitle').innerText = 'EHS: ตรวจสอบและพิจารณาอนุมัติ';
+        document.getElementById('actionSignerName').value = 'เจ้าหน้าที่ความปลอดภัย (จป.วิชาชีพ)';
+        document.getElementById('actionModalButtons').innerHTML = `
+          <button onclick="closeActionModal()" class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded text-xs font-medium">ยกเลิก</button>
+          <button onclick="submitApproval('ehs', false)" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-medium">ไม่อนุมัติ (Reject)</button>
+          <button onclick="submitApproval('ehs', true)" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-medium">อนุมัติ (Approve) ➡️ รอรับเข้า</button>
+        `;
+      }
+
+      document.getElementById('actionModal').classList.remove('hidden');
+    }
+
+    function openStorageModal(id) {
+      const data = getStoredData();
+      selectedRequest = data.find(d => d.id === id);
+      if (!selectedRequest) return;
+
+      document.getElementById('actionReqId').innerText = selectedRequest.id;
+      document.getElementById('actionItemName').innerText = selectedRequest.itemName;
+      document.getElementById('actionQty').innerText = `${selectedRequest.quantity} ${selectedRequest.unit}`;
+      document.getElementById('actionRequester').innerText = `${selectedRequest.requester} [${selectedRequest.requesterCode || '-'}] (${selectedRequest.department})`;
+
+      document.getElementById('approvalActionFields').classList.add('hidden');
+      document.getElementById('storageActionFields').classList.remove('hidden');
+
+      document.getElementById('actionModalTitle').innerText = 'บันทึกรับของเสียเข้าโรงจัดเก็บจริง';
+      document.getElementById('actualReceivedQty').value = selectedRequest.quantity;
+      document.getElementById('storageLocation').value = 'Zone A-01';
+      document.getElementById('receiverName').value = 'เจ้าหน้าที่คลัง';
+
+      document.getElementById('actionModalButtons').innerHTML = `
+        <button onclick="closeActionModal()" class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded text-xs font-medium">ยกเลิก</button>
+        <button onclick="submitStorageReceiving()" class="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-medium">บันทึกรับเข้าคลังเรียบร้อย</button>
+      `;
+
+      document.getElementById('actionModal').classList.remove('hidden');
+    }
+
+    function closeActionModal() {
+      document.getElementById('actionModal').classList.add('hidden');
+      selectedRequest = null;
+    }
+
+    async function sendNotificationToEHS(req) {
+      if (!POWER_AUTOMATE_WEBHOOK_URL) return;
+
+      let approveUrl = '';
+      if (window.location.protocol === 'file:') {
+        const fullHref = window.location.href.split('?')[0].split('#')[0];
+        const baseHref = fullHref.substring(0, fullHref.lastIndexOf('/') + 1);
+        approveUrl = `${baseHref}admin.html?id=${encodeURIComponent(req.id)}&action=approve`;
+      } else {
+        const origin = window.location.origin;
+        const pathname = window.location.pathname;
+        const adminPath = pathname.substring(0, pathname.lastIndexOf('/') + 1) + 'admin.html';
+        approveUrl = `${origin}${adminPath}?id=${encodeURIComponent(req.id)}&action=approve`;
+      }
+
+      // EHS Person in charge: Jennarong Noom (both AGC and Hotmail accounts)
+      const ehsRecipients = [
+        { name: 'เจนณรงค์ หนูมา (Admin/EHS)', email: 'jennarong.noom@agc.com' },
+        { name: 'เจนณรงค์ หนูมา (Hotmail)', email: 'jennarong_1@hotmail.com' }
+      ];
+
+      for (const ehs of ehsRecipients) {
+        try {
+          await fetch(POWER_AUTOMATE_WEBHOOK_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              to_email: ehs.email,
+              to_name: ehs.name,
+              from_name: `${req.requester} (ผจก. ${req.managerApproval ? req.managerApproval.approver : 'อนุมัติแล้ว'})`,
+              requester_code: req.requesterCode || '-',
+              department: `${req.department} ➡️ ผ่าน ผจก. แล้ว`,
+              request_id: req.id,
+              item_name: `[รอ EHS พิจารณา] ${req.itemName}`,
+              category: req.category,
+              quantity: `${req.quantity} ${req.unit}`,
+              packaging: req.packaging,
+              notes: `ผจก. อนุมัติเมื่อ: ${req.managerApproval ? req.managerApproval.date : '-'} | ความเห็น: ${req.managerApproval ? req.managerApproval.comments : '-'}`,
+              approve_url: approveUrl
+            })
+          });
+        } catch (err) {
+          console.error('Failed to notify EHS recipient:', ehs.email, err);
+        }
+      }
+    }
+
+    function submitApproval(step, isApproved) {
+      if (!selectedRequest) return;
+      const signer = document.getElementById('actionSignerName').value.trim();
+      const comments = document.getElementById('actionComments').value.trim();
+
+      if (!signer) {
+        alert('กรุณาระบุชื่อผู้พิจารณา');
+        return;
+      }
+
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const data = getStoredData();
+      const target = data.find(d => d.id === selectedRequest.id);
+
+      if (step === 'manager') {
+        target.managerApproval = {
+          approver: signer,
+          status: isApproved ? 'APPROVED' : 'REJECTED',
+          date: dateStr,
+          comments: comments || (isApproved ? 'อนุมัติคำขอ' : 'ไม่อนุมัติคำขอ')
+        };
+        target.status = isApproved ? 'WAITING_EHS' : 'REJECTED_MANAGER';
+
+        // Trigger Notification to EHS when Manager approves
+        if (isApproved) {
+          sendNotificationToEHS(target);
+        }
+      } else if (step === 'ehs') {
+        target.ehsApproval = {
+          approver: signer,
+          status: isApproved ? 'APPROVED' : 'REJECTED',
+          date: dateStr,
+          comments: comments || (isApproved ? 'ผ่านการตรวจสอบ' : 'ไม่ผ่านการตรวจสอบ')
+        };
+        target.status = isApproved ? 'WAITING_STORAGE' : 'REJECTED_EHS';
+      }
+
+      saveStoredData(data);
+      closeActionModal();
+    }
+
+    function submitStorageReceiving() {
+      if (!selectedRequest) return;
+      const actualQty = parseFloat(document.getElementById('actualReceivedQty').value);
+      const location = document.getElementById('storageLocation').value.trim();
+      const receiver = document.getElementById('receiverName').value.trim();
+
+      if (isNaN(actualQty) || !location || !receiver) {
+        alert('กรุณากรอกข้อมูลการตรวจรับให้ครบถ้วน');
+        return;
+      }
+
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const data = getStoredData();
+      const target = data.find(d => d.id === selectedRequest.id);
+
+      target.storageReceiving = {
+        receiver: receiver,
+        actualQty: actualQty,
+        location: location,
+        date: dateStr,
+        notes: 'ตรวจรับเข้าโรงจัดเก็บเรียบร้อย'
+      };
+      target.status = 'COMPLETED';
+
+      saveStoredData(data);
+      closeActionModal();
+    }
+
+    function viewAndPrintPDF(id) {
+      const data = getStoredData();
+      const item = data.find(d => d.id === id);
+      if (!item) return;
+
+      document.getElementById('pdf_id').innerText = item.id;
+      document.getElementById('pdf_date').innerText = item.createdAt;
+      document.getElementById('pdf_requester_type').innerText = item.requesterType || 'พนักงาน';
+      document.getElementById('pdf_requester_code').innerText = item.requesterCode || '-';
+      document.getElementById('pdf_requester').innerText = item.requester;
+      document.getElementById('pdf_dept').innerText = item.department;
+      document.getElementById('pdf_mgr_assigned').innerText = item.managerAssigned ? (item.managerEmail ? `${item.managerAssigned} (${item.managerEmail})` : item.managerAssigned) : '-';
+      // Render waste items table in PDF
+      const tbody = document.getElementById('pdf_items_tbody');
+      if (tbody) {
+        const itemList = (item.items && item.items.length > 0) ? item.items : [{
+          category: item.category,
+          itemName: item.itemName,
+          quantity: item.quantity,
+          unit: item.unit,
+          packaging: item.packaging
+        }];
+
+        tbody.innerHTML = itemList.map((it, idx) => `
+          <tr class="border-b border-slate-200">
+            <td class="p-2 border-r border-slate-200 text-center font-mono">${idx + 1}</td>
+            <td class="p-2 border-r border-slate-200">${it.category}</td>
+            <td class="p-2 border-r border-slate-200 font-medium">${it.itemName}</td>
+            <td class="p-2 border-r border-slate-200 text-right font-mono font-semibold">${it.quantity} ${it.unit}</td>
+            <td class="p-2 border-r border-slate-200">${it.packaging}</td>
+            <td class="p-2">
+              ${it.isMecp === 'YES' 
+                ? `<span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-blue-800">MECP</span>
+                   <div class="font-mono text-[11px] font-bold text-slate-800">${it.mecpCode || '-'}</div>
+                   <div class="text-[10px] text-slate-600">${it.mecpStatus || '-'}</div>`
+                : '<span class="text-slate-400">ไม่ใช่ MECP</span>'
+              }
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      if (item.managerApproval) {
+        document.getElementById('pdf_mgr_name').innerText = item.managerApproval.approver;
+        document.getElementById('pdf_mgr_status').innerText = item.managerApproval.status === 'APPROVED' ? 'อนุมัติ' : 'ไม่อนุมัติ';
+        document.getElementById('pdf_mgr_status').className = item.managerApproval.status === 'APPROVED' ? 'p-2 border-r border-slate-200 text-center font-semibold text-emerald-700' : 'p-2 border-r border-slate-200 text-center font-semibold text-red-700';
+        document.getElementById('pdf_mgr_date').innerText = item.managerApproval.date;
+        document.getElementById('pdf_mgr_comment').innerText = item.managerApproval.comments;
+      } else {
+        document.getElementById('pdf_mgr_name').innerText = '-';
+        document.getElementById('pdf_mgr_status').innerText = 'รอพิจารณา';
+        document.getElementById('pdf_mgr_status').className = 'p-2 border-r border-slate-200 text-center text-slate-500';
+        document.getElementById('pdf_mgr_date').innerText = '-';
+        document.getElementById('pdf_mgr_comment').innerText = '-';
+      }
+
+      if (item.ehsApproval) {
+        document.getElementById('pdf_ehs_name').innerText = item.ehsApproval.approver;
+        document.getElementById('pdf_ehs_status').innerText = item.ehsApproval.status === 'APPROVED' ? 'อนุมัติ' : 'ไม่อนุมัติ';
+        document.getElementById('pdf_ehs_status').className = item.ehsApproval.status === 'APPROVED' ? 'p-2 border-r border-slate-200 text-center font-semibold text-emerald-700' : 'p-2 border-r border-slate-200 text-center font-semibold text-red-700';
+        document.getElementById('pdf_ehs_date').innerText = item.ehsApproval.date;
+        document.getElementById('pdf_ehs_comment').innerText = item.ehsApproval.comments;
+      } else {
+        document.getElementById('pdf_ehs_name').innerText = '-';
+        document.getElementById('pdf_ehs_status').innerText = 'รอพิจารณา';
+        document.getElementById('pdf_ehs_status').className = 'p-2 border-r border-slate-200 text-center text-slate-500';
+        document.getElementById('pdf_ehs_date').innerText = '-';
+        document.getElementById('pdf_ehs_comment').innerText = '-';
+      }
+
+      if (item.storageReceiving) {
+        document.getElementById('pdf_storage_status').innerText = 'รับเข้าคลังเรียบร้อย';
+        document.getElementById('pdf_storage_qty').innerText = `${item.storageReceiving.actualQty} ${item.unit}`;
+        document.getElementById('pdf_storage_zone').innerText = item.storageReceiving.location;
+        document.getElementById('pdf_storage_user').innerText = item.storageReceiving.receiver;
+        document.getElementById('pdf_storage_date').innerText = item.storageReceiving.date;
+      } else {
+        document.getElementById('pdf_storage_status').innerText = 'ยังไม่ได้รับเข้าคลัง';
+        document.getElementById('pdf_storage_qty').innerText = '-';
+        document.getElementById('pdf_storage_zone').innerText = '-';
+        document.getElementById('pdf_storage_user').innerText = '-';
+        document.getElementById('pdf_storage_date').innerText = '-';
+      }
+
+      document.getElementById('pdfModalContainer').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePrintPreview() {
+      document.getElementById('pdfModalContainer').classList.add('hidden');
+    }
+
+    function exportToCSV() {
+      const data = getStoredData();
+      if (!data.length) return alert('ไม่มีข้อมูลสำหรับ Export');
+
+      const headers = ['รหัสคำขอ', 'วันที่ขอส่ง', 'ประเภทผู้ส่ง', 'รหัสผู้ส่ง', 'ผู้ขอส่ง', 'แผนก/บริษัท', 'ผู้อนุมัติที่ระบุ', 'อีเมลผู้อนุมัติ', 'ประเภทของเสีย', 'รายการของเสีย', 'ปริมาณ', 'หน่วย', 'สถานะ', 'ผู้อนุมัติ(ผจก)', 'ผู้อนุมัติ(EHS)', 'โซนจัดเก็บ'];
+      const rows = data.map(d => [
+        `"${d.id}"`,
+        `"${d.createdAt}"`,
+        `"${d.requesterType || 'พนักงาน'}"`,
+        `"${d.requesterCode || '-'}"`,
+        `"${d.requester}"`,
+        `"${d.department}"`,
+        `"${d.managerAssigned || '-'}"`,
+        `"${d.managerEmail || '-'}"`,
+        `"${d.category}"`,
+        `"${d.itemName}"`,
+        d.quantity,
+        `"${d.unit}"`,
+        `"${d.status}"`,
+        `"${d.managerApproval ? d.managerApproval.approver : '-'}"`,
+        `"${d.ehsApproval ? d.ehsApproval.approver : '-'}"`,
+        `"${d.storageReceiving ? d.storageReceiving.location : '-'}"`
+      ]);
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `waste_transfer_requests_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function checkUrlDeepLink() {
+      const params = new URLSearchParams(window.location.search);
+      const reqId = params.get('id');
+      const action = params.get('action');
+
+      if (reqId) {
+        const data = getStoredData();
+        const found = data.find(d => d.id === reqId);
+        if (found) {
+          switchView('dashboard');
+          document.getElementById('searchInput').value = reqId;
+          renderTable();
+
+          if (action === 'approve') {
+            if (found.status === 'WAITING_MANAGER') {
+              openApprovalModal(reqId, 'manager');
+            } else if (found.status === 'WAITING_EHS') {
+              openApprovalModal(reqId, 'ehs');
+            } else if (found.status === 'WAITING_STORAGE') {
+              openStorageModal(reqId);
+            } else {
+              viewAndPrintPDF(reqId);
+            }
+          }
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      addWasteItem(); // Initialize first waste item row
+      switchView('form');
+      checkUrlDeepLink();
+    });
+  </script>
+</body>
+</html>
