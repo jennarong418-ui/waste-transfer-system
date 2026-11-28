@@ -1498,9 +1498,28 @@
       const params = new URLSearchParams(window.location.search);
       const reqId = params.get('id');
       const action = params.get('action');
+      const encodedData = params.get('data');
+
+      // Auto-import data if passed in URL (across browsers/devices)
+      let data = getStoredData();
+      if (encodedData) {
+        try {
+          const importedReq = JSON.parse(decodeURIComponent(encodedData));
+          if (importedReq && importedReq.id) {
+            const existingIdx = data.findIndex(d => d.id === importedReq.id);
+            if (existingIdx >= 0) {
+              data[existingIdx] = importedReq;
+            } else {
+              data.unshift(importedReq);
+            }
+            saveStoredData(data);
+          }
+        } catch (err) {
+          console.error('Failed to parse URL payload:', err);
+        }
+      }
 
       if (reqId) {
-        const data = getStoredData();
         const found = data.find(d => d.id === reqId);
         if (found) {
           switchView('dashboard');
@@ -1508,11 +1527,11 @@
           renderTable();
 
           if (action === 'approve') {
-            if (found.status === 'WAITING_MANAGER' && (currentRole === 'manager' || currentRole === 'admin')) {
+            if (found.status === 'WAITING_MANAGER') {
               openApprovalModal(reqId, 'manager');
-            } else if (found.status === 'WAITING_EHS' && (currentRole === 'ehs' || currentRole === 'admin')) {
+            } else if (found.status === 'WAITING_EHS') {
               openApprovalModal(reqId, 'ehs');
-            } else if (found.status === 'WAITING_STORAGE' && (currentRole === 'ehs' || currentRole === 'admin')) {
+            } else if (found.status === 'WAITING_STORAGE') {
               openStorageModal(reqId);
             } else {
               viewAndPrintPDF(reqId);

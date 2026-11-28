@@ -1285,12 +1285,14 @@
       if (window.location.protocol === 'file:') {
         const fullHref = window.location.href.split('?')[0].split('#')[0];
         const baseHref = fullHref.substring(0, fullHref.lastIndexOf('/') + 1);
-        approveUrl = `${baseHref}admin.html?id=${encodeURIComponent(req.id)}&action=approve&role=manager&user=${encodeURIComponent(req.managerAssigned || '')}`;
+        approveUrl = `${baseHref}admin.html?id=${encodeURIComponent(req.id)}&action=approve&role=manager&user=${encodeURIComponent(req.managerAssigned || '')}&data=${encodeURIComponent(JSON.stringify(req))}`;
       } else {
         const origin = window.location.origin;
-        const pathname = window.location.pathname;
-        const adminPath = pathname.substring(0, pathname.lastIndexOf('/') + 1) + 'admin.html';
-        approveUrl = `${origin}${adminPath}?id=${encodeURIComponent(req.id)}&action=approve&role=manager&user=${encodeURIComponent(req.managerAssigned || '')}`;
+        let pathname = window.location.pathname;
+        if (!pathname.endsWith('/')) {
+          pathname = pathname.substring(0, pathname.lastIndexOf('/') + 1);
+        }
+        approveUrl = `${origin}${pathname}admin.html?id=${encodeURIComponent(req.id)}&action=approve&role=manager&user=${encodeURIComponent(req.managerAssigned || '')}&data=${encodeURIComponent(JSON.stringify(req))}`;
       }
       const teamsShareUrl = `https://teams.microsoft.com/share?href=${encodeURIComponent(approveUrl)}&msgText=${encodeURIComponent(`ขออนุมัติคำขอโอนย้ายของเสียเข้าโรงจัดเก็บ เลขที่ ${req.id} | รายการ: ${req.itemName} (${req.quantity} ${req.unit}) โดย ${req.requester} (${req.department})`)}`;
       const teamsChatUrl = `https://teams.microsoft.com/l/chat/0/0?users=${encodeURIComponent(req.managerEmail || '')}&message=${encodeURIComponent(`เรียน ${req.managerAssigned},\n\nมีคำขอโอนย้ายของเสียเข้าโรงจัดเก็บใหม่รอการพิจารณาอนุมัติ:\n- เลขที่คำขอ: ${req.id}\n- ผู้ขอส่ง: ${req.requester} [${req.requesterCode || '-'}] (${req.department})\n- รายการของเสีย: ${req.itemName}\n- ปริมาณ: ${req.quantity} ${req.unit}\n- ภาชนะบรรจุ: ${req.packaging}\n\nคลิกเพื่อเปิดตรวจสอบและอนุมัติในระบบ: ${approveUrl}`)}`;
