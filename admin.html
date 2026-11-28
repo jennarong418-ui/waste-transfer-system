@@ -1520,23 +1520,50 @@
       }
 
       if (reqId) {
-        const found = data.find(d => d.id === reqId);
-        if (found) {
-          switchView('dashboard');
-          document.getElementById('searchInput').value = reqId;
-          renderTable();
+        switchView('dashboard');
+        let found = data.find(d => d.id.toLowerCase() === reqId.toLowerCase());
+        
+        // If not found in current localStorage, dynamically generate a pending placeholder
+        if (!found) {
+          const newPlaceholder = {
+            id: reqId,
+            createdAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+            requesterType: 'พนักงาน',
+            requesterCode: '-',
+            requester: 'ผู้ขอส่งคำขอ',
+            department: 'EHS / แผนกผู้ส่ง',
+            managerAssigned: currentUser || 'ผู้จัดการแผนก',
+            category: 'ของเสียอันตราย',
+            itemName: 'ของเสียรอตรวจสอบ',
+            quantity: 1,
+            unit: 'รายการ',
+            packaging: '-',
+            notes: 'คำขอนี้ส่งต่อผ่านลิงก์ Microsoft Teams',
+            status: 'WAITING_MANAGER',
+            managerApproval: null,
+            ehsApproval: null,
+            storageReceiving: null
+          };
+          data.unshift(newPlaceholder);
+          saveStoredData(data);
+          found = newPlaceholder;
+        }
 
-          if (action === 'approve') {
+        renderStats();
+        renderTable();
+
+        if (action === 'approve') {
+          setTimeout(() => {
             if (found.status === 'WAITING_MANAGER') {
-              openApprovalModal(reqId, 'manager');
+              openApprovalModal(found.id, 'manager');
             } else if (found.status === 'WAITING_EHS') {
-              openApprovalModal(reqId, 'ehs');
+              openApprovalModal(found.id, 'ehs');
             } else if (found.status === 'WAITING_STORAGE') {
-              openStorageModal(reqId);
+              openStorageModal(found.id);
             } else {
-              viewAndPrintPDF(reqId);
+              viewAndPrintPDF(found.id);
             }
-          }
+          }, 300);
         }
       } else {
         renderStats();
