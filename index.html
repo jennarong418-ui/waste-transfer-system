@@ -192,6 +192,24 @@
                 <input type="text" id="req_company" placeholder="เช่น บริษัท เอสซีบี คลีนนิ่ง จำกัด" class="hidden w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
               </div>
 
+              <!-- Vendor Contact & Notification Fields (สำหรับผู้รับเหมา/คู่ค้า รับแจ้งเตือนผลทางอีเมลและโทรศัพท์) -->
+              <div id="vendor_contact_container" class="hidden sm:col-span-2 md:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">
+                    อีเมลผู้รับเหมาสำหรับรับแจ้งเตือนผล <span class="text-red-500">*</span>
+                  </label>
+                  <input type="email" id="req_vendor_email" placeholder="เช่น somchai@gmail.com หรือ contact@vendor.com" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition text-xs bg-white">
+                  <p class="text-[10px] text-slate-500 mt-1">📧 ระบบจะส่งผลการอนุมัติและลิงก์เปิดใบคำขอไปยังอีเมลนี้โดยอัตโนมัติ</p>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">
+                    เบอร์โทรศัพท์ติดต่อ (Phone Number) <span class="text-red-500">*</span>
+                  </label>
+                  <input type="tel" id="req_vendor_phone" placeholder="เช่น 081-234-5678" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition text-xs bg-white">
+                  <p class="text-[10px] text-slate-500 mt-1">📱 สำหรับเจ้าหน้าที่ EHS และโรงจัดเก็บติดต่อประสานงาน</p>
+                </div>
+              </div>
+
               <div class="sm:col-span-2 md:col-span-2">
                 <label class="block text-xs font-medium text-slate-700 mb-1">ผู้อนุมัติประจำแผนก / ผู้จัดการ <span class="text-red-500">*</span></label>
                 <!-- Manager dropdown filtered by department -->
@@ -952,6 +970,10 @@
       const otherContainer = document.getElementById('req_dept_other_container');
       const otherInput = document.getElementById('req_dept_other');
 
+      const vendorContainer = document.getElementById('vendor_contact_container');
+      const vendorEmail = document.getElementById('req_vendor_email');
+      const vendorPhone = document.getElementById('req_vendor_phone');
+
       if (type === 'บริษัทคู่ค้า') {
         codeLabel.innerHTML = 'รหัสคู่ค้า (Vendor Code) <span class="text-red-500">*</span>';
         codeInput.placeholder = 'เช่น CL00000';
@@ -968,6 +990,14 @@
         companyInput.classList.remove('hidden');
         companyInput.setAttribute('required', 'required');
 
+        // Show Vendor Contact & Notification Fields
+        if (vendorContainer) {
+          vendorContainer.classList.remove('hidden');
+          vendorContainer.classList.add('grid');
+          if (vendorEmail) vendorEmail.setAttribute('required', 'required');
+          if (vendorPhone) vendorPhone.setAttribute('required', 'required');
+        }
+
         // Allow vendor to choose manager from all departments
         updateManagerOptions('VENDOR');
       } else {
@@ -982,6 +1012,21 @@
         companyInput.removeAttribute('required');
         deptSelect.classList.remove('hidden');
         deptSelect.setAttribute('required', 'required');
+
+        // Hide Vendor Contact Fields for regular employees
+        if (vendorContainer) {
+          vendorContainer.classList.add('hidden');
+          vendorContainer.classList.remove('grid');
+          if (vendorEmail) {
+            vendorEmail.removeAttribute('required');
+            vendorEmail.value = '';
+          }
+          if (vendorPhone) {
+            vendorPhone.removeAttribute('required');
+            vendorPhone.value = '';
+          }
+        }
+
         handleDeptChange(deptSelect.value);
       }
     }
@@ -1293,12 +1338,17 @@
         ? items[0].packaging
         : items.map(it => it.packaging).filter((v, i, a) => a.indexOf(v) === i).join(', ');
 
+      const vendorEmailVal = document.getElementById('req_vendor_email') ? document.getElementById('req_vendor_email').value.trim() : '';
+      const vendorPhoneVal = document.getElementById('req_vendor_phone') ? document.getElementById('req_vendor_phone').value.trim() : '';
+
       const newRequest = {
         id: newId,
         createdAt: dateStr,
         requesterType: reqType,
         requesterCode: document.getElementById('req_code').value.trim(),
         requester: document.getElementById('req_name').value.trim(),
+        requesterEmail: vendorEmailVal, // Email for notification (Vendor/Employee)
+        requesterPhone: vendorPhoneVal,
         department: deptValue,
         managerAssigned: managerVal,
         managerEmail: managerEmail,
@@ -1408,6 +1458,8 @@
             to_name: req.managerAssigned,
             from_name: req.requester,
             requester_code: req.requesterCode || '-',
+            requester_email: req.requesterEmail || '',
+            requester_phone: req.requesterPhone || '',
             department: req.department,
             request_id: req.id,
             item_name: itemsFormatted,
@@ -1481,7 +1533,7 @@
         `;
       } else if (step === 'ehs') {
         document.getElementById('actionModalTitle').innerText = 'EHS: ตรวจสอบและพิจารณาอนุมัติ';
-        document.getElementById('actionSignerName').value = 'เจ้าหน้าที่ความปลอดภัย (จป.วิชาชีพ)';
+        document.getElementById('actionSignerName').value = 'EHS Officer';
         document.getElementById('actionModalButtons').innerHTML = `
           <button onclick="closeActionModal()" class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded text-xs font-medium">ยกเลิก</button>
           <button onclick="submitApproval('ehs', false)" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-medium">ไม่อนุมัติ (Reject)</button>

@@ -1179,7 +1179,7 @@
         `;
       } else if (step === 'ehs') {
         document.getElementById('actionModalTitle').innerText = 'EHS: ตรวจสอบและพิจารณาอนุมัติ';
-        document.getElementById('actionSignerName').value = 'เจ้าหน้าที่ความปลอดภัย (จป.วิชาชีพ)';
+        document.getElementById('actionSignerName').value = (currentRole === 'ehs' && currentUser) ? currentUser : 'EHS Officer';
         document.getElementById('actionModalButtons').innerHTML = `
           <button onclick="closeActionModal()" class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded text-xs font-medium">ยกเลิก</button>
           <button onclick="submitApproval('ehs', false)" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-medium">ไม่อนุมัติ (Reject)</button>
@@ -1263,6 +1263,47 @@
       }
     }
 
+    async function sendNotificationToRequester(req, step, isApproved) {
+      if (!POWER_AUTOMATE_WEBHOOK_URL) return;
+      const targetEmail = req.requesterEmail;
+      if (!targetEmail) return; // No email provided (e.g. employee without external email)
+
+      const origin = window.location.origin;
+      const pathname = window.location.pathname;
+      const basePath = pathname.substring(0, pathname.lastIndexOf('/') + 1);
+      const trackUrl = `${origin}${basePath}index.html?track=${encodeURIComponent(req.id)}`;
+
+      const stepName = step === 'manager' ? 'ผู้จัดการแผนก' : 'เจ้าหน้าที่ EHS';
+      const statusTitle = isApproved ? 'อนุมัติเรียบร้อย' : 'ไม่อนุมัติ (ขอให้แก้ไข)';
+      const approverName = step === 'manager' ? req.managerApproval?.approver : req.ehsApproval?.approver;
+      const comments = step === 'manager' ? req.managerApproval?.comments : req.ehsApproval?.comments;
+
+      try {
+        await fetch(POWER_AUTOMATE_WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            to_email: targetEmail,
+            to_name: req.requester,
+            from_name: `ระบบแจ้งผลการอนุมัติ (${stepName})`,
+            requester_code: req.requesterCode || '-',
+            department: req.department,
+            request_id: req.id,
+            item_name: `[แจ้งผล ${statusTitle}] ${req.itemName}`,
+            category: req.category,
+            quantity: `${req.quantity} ${req.unit}`,
+            packaging: req.packaging,
+            notes: `ผู้พิจารณา: ${approverName} | ผล: ${statusTitle} | ความคิดเห็น: ${comments || '-'}`,
+            approve_url: trackUrl
+          })
+        });
+      } catch (err) {
+        console.error('Failed to notify requester:', err);
+      }
+    }
+
     function submitApproval(step, isApproved) {
       if (!selectedRequest) return;
       const signer = document.getElementById('actionSignerName').value.trim();
@@ -1292,6 +1333,8 @@
         if (isApproved) {
           sendNotificationToEHS(target);
         }
+        // Send Notification back to Requester (Vendor/Employee)
+        sendNotificationToRequester(target, 'manager', isApproved);
       } else if (step === 'ehs') {
         target.ehsApproval = {
           approver: signer,
@@ -1300,6 +1343,9 @@
           comments: comments || (isApproved ? 'ผ่านการตรวจสอบ' : 'ไม่ผ่านการตรวจสอบ')
         };
         target.status = isApproved ? 'WAITING_STORAGE' : 'REJECTED_EHS';
+
+        // Send Notification back to Requester (Vendor/Employee)
+        sendNotificationToRequester(target, 'ehs', isApproved);
       }
 
       saveStoredData(data);
