@@ -1886,11 +1886,18 @@
 
     function trackSpecificRequest(reqId) {
       if (!reqId) return;
-      switchRequesterTab('track');
-      const input = document.getElementById('trackSearchInput');
-      if (input) {
-        input.value = reqId;
-        searchTrackStatus();
+      
+      // Auto-fill and execute quick track on the main form view
+      const quickInput = document.getElementById('quickTrackInput');
+      if (quickInput) {
+        quickInput.value = reqId;
+        executeQuickTrack();
+      }
+
+      // Also support the dedicated track tab if user navigates there
+      const trackInput = document.getElementById('trackSearchInput');
+      if (trackInput) {
+        trackInput.value = reqId;
       }
     }
 
@@ -2093,6 +2100,12 @@
       const params = new URLSearchParams(window.location.search);
       const reqId = params.get('id');
       const action = params.get('action');
+      const trackParam = params.get('track') || (action === 'track' ? reqId : null);
+
+      if (trackParam) {
+        trackSpecificRequest(trackParam);
+        return;
+      }
 
       if (reqId) {
         const data = getStoredData();
@@ -2117,17 +2130,20 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function initPage() {
+      // Ensure initial demo data is persisted immediately on first load
+      getStoredData();
+      
       addWasteItem(); // Initialize first waste item row
       switchRequesterTab('form');
+      checkUrlDeepLink();
+    }
 
-      // Check if URL has ?track=WTR-XXX or ?id=WTR-XXX to auto-display tracking
-      const params = new URLSearchParams(window.location.search);
-      const trackParam = params.get('track') || (params.get('action') === 'track' ? params.get('id') : null);
-      if (trackParam) {
-        trackSpecificRequest(trackParam);
-      }
-    });
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initPage);
+    } else {
+      initPage();
+    }
   </script>
 </body>
 </html>
