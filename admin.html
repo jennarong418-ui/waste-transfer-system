@@ -1520,7 +1520,7 @@
       }
 
       if (reqId) {
-        switchView('dashboard');
+        // Find existing record
         let found = data.find(d => d.id.toLowerCase() === reqId.toLowerCase());
         
         // If not found in current localStorage, dynamically generate a pending placeholder
@@ -1552,19 +1552,26 @@
         renderStats();
         renderTable();
 
-        if (action === 'approve') {
-          setTimeout(() => {
-            if (found.status === 'WAITING_MANAGER') {
-              openApprovalModal(found.id, 'manager');
-            } else if (found.status === 'WAITING_EHS') {
-              openApprovalModal(found.id, 'ehs');
-            } else if (found.status === 'WAITING_STORAGE') {
-              openStorageModal(found.id);
-            } else {
-              viewAndPrintPDF(found.id);
-            }
-          }, 300);
+      if (action === 'approve') {
+        // Auto-switch to manager or admin role if user has lower permission
+        if (currentRole === 'requester' || currentRole === 'ehs') {
+          currentRole = 'manager';
+          const roleSelect = document.getElementById('userRoleSelect');
+          if (roleSelect) roleSelect.value = 'manager';
         }
+
+        setTimeout(() => {
+          if (found.status === 'WAITING_MANAGER') {
+            openApprovalModal(found.id, 'manager');
+          } else if (found.status === 'WAITING_EHS') {
+            openApprovalModal(found.id, 'ehs');
+          } else if (found.status === 'WAITING_STORAGE') {
+            openStorageModal(found.id);
+          } else {
+            openApprovalModal(found.id, 'manager');
+          }
+        }, 150);
+      }
       } else {
         renderStats();
         renderTable();
@@ -1572,7 +1579,6 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      switchView('dashboard');
       checkUrlDeepLink();
     });
   </script>
