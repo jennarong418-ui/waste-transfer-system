@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ระบบขอโอนย้ายของเสียเข้าโรงจัดเก็บ</title>
+  <!-- PWA Meta Tags & Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Waste Transfer">
   <!-- Google Fonts: Sarabun & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -165,6 +171,13 @@
               <div>
                 <label id="req_name_label" class="block text-xs font-medium text-slate-700 mb-1">ชื่อ-นามสกุล ผู้ขอส่ง <span class="text-red-500">*</span></label>
                 <input type="text" id="req_name" required placeholder="เช่น สมชาย ใจดี" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+              </div>
+
+              <!-- Employee AGC Email for Microsoft 365 / Teams Notification -->
+              <div id="employee_email_container">
+                <label class="block text-xs font-medium text-slate-700 mb-1">อีเมลผู้ขอส่ง (@agc.com) สำหรับรับแจ้งเตือนใน Teams <span class="text-red-500">*</span></label>
+                <input type="email" id="req_employee_email" placeholder="เช่น somchai.j@agc.com" class="w-full border border-slate-300 rounded px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-800 focus:ring-1 focus:ring-slate-800 transition text-xs">
+                <p class="text-[10px] text-slate-500 mt-0.5">💬 ระบบจะส่งข้อความแจ้งเตือนเข้าแชท Microsoft Teams ส่วนตัวเมื่อได้รับการอนุมัติ</p>
               </div>
 
               <div id="req_dept_container">
@@ -973,6 +986,8 @@
       const vendorContainer = document.getElementById('vendor_contact_container');
       const vendorEmail = document.getElementById('req_vendor_email');
       const vendorPhone = document.getElementById('req_vendor_phone');
+      const employeeEmailContainer = document.getElementById('employee_email_container');
+      const employeeEmailInput = document.getElementById('req_employee_email');
 
       if (type === 'บริษัทคู่ค้า') {
         codeLabel.innerHTML = 'รหัสคู่ค้า (Vendor Code) <span class="text-red-500">*</span>';
@@ -990,6 +1005,12 @@
         companyInput.classList.remove('hidden');
         companyInput.setAttribute('required', 'required');
 
+        // Hide employee email container for vendor
+        if (employeeEmailContainer) {
+          employeeEmailContainer.classList.add('hidden');
+          if (employeeEmailInput) employeeEmailInput.removeAttribute('required');
+        }
+
         // Show Vendor Contact & Notification Fields
         if (vendorContainer) {
           vendorContainer.classList.remove('hidden');
@@ -1005,6 +1026,12 @@
         codeInput.placeholder = 'เช่น TP00000';
         nameLabel.innerHTML = 'ชื่อ-นามสกุล ผู้ขอส่ง <span class="text-red-500">*</span>';
         nameInput.placeholder = 'เช่น สมชาย ใจดี';
+
+        // Show employee email container for employee
+        if (employeeEmailContainer) {
+          employeeEmailContainer.classList.remove('hidden');
+          if (employeeEmailInput) employeeEmailInput.setAttribute('required', 'required');
+        }
 
         // Switch back to department dropdown
         deptLabel.innerHTML = 'แผนก / ฝ่ายสังกัด <span class="text-red-500">*</span>';
@@ -1339,7 +1366,10 @@
         : items.map(it => it.packaging).filter((v, i, a) => a.indexOf(v) === i).join(', ');
 
       const vendorEmailVal = document.getElementById('req_vendor_email') ? document.getElementById('req_vendor_email').value.trim() : '';
+      const employeeEmailVal = document.getElementById('req_employee_email') ? document.getElementById('req_employee_email').value.trim() : '';
       const vendorPhoneVal = document.getElementById('req_vendor_phone') ? document.getElementById('req_vendor_phone').value.trim() : '';
+
+      const finalRequesterEmail = reqType === 'บริษัทคู่ค้า' ? vendorEmailVal : employeeEmailVal;
 
       const newRequest = {
         id: newId,
@@ -1347,7 +1377,7 @@
         requesterType: reqType,
         requesterCode: document.getElementById('req_code').value.trim(),
         requester: document.getElementById('req_name').value.trim(),
-        requesterEmail: vendorEmailVal, // Email for notification (Vendor/Employee)
+        requesterEmail: finalRequesterEmail, // Email for notification (Vendor email or Employee @agc.com)
         requesterPhone: vendorPhoneVal,
         department: deptValue,
         managerAssigned: managerVal,
@@ -2137,6 +2167,15 @@
       window.addEventListener('DOMContentLoaded', initPage);
     } else {
       initPage();
+    }
+
+    // Register Service Worker for PWA Application
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => {
+          console.log('ServiceWorker registration failed: ', err);
+        });
+      });
     }
   </script>
 </body>
