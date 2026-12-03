@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wms-cache-v4';
+const CACHE_NAME = 'wms-cache-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -30,6 +30,11 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  // ข้าม Request ที่ไม่ใช่ GET หรือเป็น External API (เช่น Firebase, Power Automate, CDN) เพื่อไม่ให้หน่วงการเชื่อมต่อ
+  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) {
+    return;
+  }
+
   e.respondWith(
     fetch(e.request).catch(() => caches.match(e.request))
   );

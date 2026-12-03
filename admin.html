@@ -16,8 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Lucide Icons (Fast pinned CDN without redirect) -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -1608,22 +1608,48 @@
       }
     }
 
-    async function checkUrlDeepLink() {
+    function refreshOpenModalIfMatching(updatedReq) {
+      if (!updatedReq || !selectedRequest || selectedRequest.id.toLowerCase() !== updatedReq.id.toLowerCase()) return;
+      selectedRequest = updatedReq;
+      const modal = document.getElementById('actionModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        document.getElementById('actionReqId').innerText = updatedReq.id;
+        document.getElementById('actionItemName').innerText = updatedReq.itemName;
+        document.getElementById('actionQty').innerText = `${updatedReq.quantity} ${updatedReq.unit}`;
+        document.getElementById('actionRequester').innerText = `${updatedReq.requester} [${updatedReq.requesterCode || '-'}] (${updatedReq.department})`;
+        const signerInput = document.getElementById('actionSignerName');
+        if (signerInput && (signerInput.value === 'ผู้จัดการแผนก' || !signerInput.value) && updatedReq.managerAssigned) {
+          signerInput.value = updatedReq.managerAssigned;
+        }
+      }
+    }
+
+    function triggerActionModalForRequest(found) {
+      if (!found) return;
+      if (currentRole === 'requester' || currentRole === 'ehs') {
+        currentRole = 'manager';
+        const roleSelect = document.getElementById('userRoleSelect');
+        if (roleSelect) roleSelect.value = 'manager';
+      }
+      if (found.status === 'WAITING_MANAGER') {
+        openApprovalModal(found.id, 'manager');
+      } else if (found.status === 'WAITING_EHS') {
+        openApprovalModal(found.id, 'ehs');
+      } else if (found.status === 'WAITING_STORAGE') {
+        openStorageModal(found.id);
+      } else {
+        openApprovalModal(found.id, 'manager');
+      }
+    }
+
+    function checkUrlDeepLink() {
       applyAutoLoginSession();
       const params = new URLSearchParams(window.location.search);
       const reqId = params.get('id');
       const action = params.get('action');
       const encodedData = params.get('data');
 
-      // Start real-time Firestore sync for dashboard
-      if (typeof startCloudRequestsSync === 'function') {
-        startCloudRequestsSync(() => {
-          renderStats();
-          renderTable();
-        });
-      }
-
-      // Auto-import data if passed in URL (across browsers/devices)
+      // Auto-import data if passed in URL
       let data = getStoredData();
       if (encodedData) {
         try {
@@ -1635,7 +1661,7 @@
             } else {
               data.unshift(importedReq);
             }
-            saveStoredData(data);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
           }
         } catch (err) {
           console.error('Failed to parse URL payload:', err);
@@ -1643,36 +1669,21 @@
       }
 
       if (reqId) {
-        // Try fetching fresh record from Firebase Cloud first if configured
-        if (typeof fetchSingleRequestFromCloud === 'function' && typeof isCloudActive === 'function' && isCloudActive()) {
-          const cloudReq = await fetchSingleRequestFromCloud(reqId);
-          if (cloudReq && cloudReq.id) {
-            data = getStoredData();
-            const idx = data.findIndex(d => d.id.toLowerCase() === cloudReq.id.toLowerCase());
-            if (idx >= 0) {
-              data[idx] = cloudReq;
-            } else {
-              data.unshift(cloudReq);
-            }
-            saveStoredData(data);
-          }
-        }
-
-        // Find existing record
         let found = data.find(d => d.id.toLowerCase() === reqId.toLowerCase());
-        
-        // If not found in current localStorage, dynamically generate a pending placeholder
+        const isCloudReady = typeof isCloudActive === 'function' && isCloudActive();
+
+        // 1. แสดงตารางและเด้ง Pop-up ทันทีแบบ 0 วินาที (ไม่บล็อกรอเครือข่าย)
         if (!found) {
           const newPlaceholder = {
             id: reqId,
             createdAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
             requesterType: 'พนักงาน',
             requesterCode: '-',
-            requester: 'ผู้ขอส่งคำขอ',
+            requester: isCloudReady ? 'กำลังดึงข้อมูลผู้ส่ง...' : 'ผู้ขอส่งคำขอ',
             department: 'EHS / แผนกผู้ส่ง',
             managerAssigned: currentUser || 'ผู้จัดการแผนก',
             category: 'ของเสียอันตราย',
-            itemName: 'ของเสียรอตรวจสอบ',
+            itemName: isCloudReady ? 'กำลังดึงรายการของเสียจากระบบ...' : 'ของเสียรอตรวจสอบ',
             quantity: 1,
             unit: 'รายการ',
             packaging: '-',
@@ -1683,42 +1694,62 @@
             storageReceiving: null
           };
           data.unshift(newPlaceholder);
-          saveStoredData(data);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
           found = newPlaceholder;
         }
 
         renderStats();
         renderTable();
 
-      if (action === 'approve') {
-        // Auto-switch to manager or admin role if user has lower permission
-        if (currentRole === 'requester' || currentRole === 'ehs') {
-          currentRole = 'manager';
-          const roleSelect = document.getElementById('userRoleSelect');
-          if (roleSelect) roleSelect.value = 'manager';
+        if (action === 'approve') {
+          triggerActionModalForRequest(found);
         }
 
-        setTimeout(() => {
-          if (found.status === 'WAITING_MANAGER') {
-            openApprovalModal(found.id, 'manager');
-          } else if (found.status === 'WAITING_EHS') {
-            openApprovalModal(found.id, 'ehs');
-          } else if (found.status === 'WAITING_STORAGE') {
-            openStorageModal(found.id);
-          } else {
-            openApprovalModal(found.id, 'manager');
-          }
-        }, 150);
-      }
+        // 2. ดึงข้อมูลจริงจาก Firebase แบบ Background (เมื่อมาถึงจะอัปเดตข้อความใน Pop-up อัตโนมัติทันที)
+        if (isCloudReady && typeof fetchSingleRequestFromCloud === 'function') {
+          fetchSingleRequestFromCloud(reqId, 3000).then(cloudReq => {
+            if (cloudReq && cloudReq.id) {
+              const latestData = getStoredData();
+              const idx = latestData.findIndex(d => d.id.toLowerCase() === cloudReq.id.toLowerCase());
+              if (idx >= 0) {
+                latestData[idx] = cloudReq;
+              } else {
+                latestData.unshift(cloudReq);
+              }
+              saveStoredData(latestData);
+              refreshOpenModalIfMatching(cloudReq);
+            } else if (selectedRequest && selectedRequest.itemName === 'กำลังดึงรายการของเสียจากระบบ...') {
+              selectedRequest.itemName = 'ของเสียรอตรวจสอบ';
+              selectedRequest.requester = 'ผู้ขอส่งคำขอ';
+              refreshOpenModalIfMatching(selectedRequest);
+            }
+          });
+        }
       } else {
         renderStats();
         renderTable();
       }
+
+      // 3. เปิด Real-time Sync เบื้องหลังหลังจากหน้าจอพร้อมแล้ว
+      if (typeof startCloudRequestsSync === 'function') {
+        setTimeout(() => {
+          startCloudRequestsSync((cloudItems) => {
+            renderStats();
+            renderTable();
+            if (reqId && cloudItems) {
+              const matched = cloudItems.find(d => d.id.toLowerCase() === reqId.toLowerCase());
+              if (matched) refreshOpenModalIfMatching(matched);
+            }
+          });
+        }, 100);
+      }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', checkUrlDeepLink);
+    } else {
       checkUrlDeepLink();
-    });
+    }
 
     // Register Service Worker for PWA Application
     if ('serviceWorker' in navigator) {

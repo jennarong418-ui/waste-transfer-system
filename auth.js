@@ -376,15 +376,19 @@ async function saveSingleRequestToCloud(reqItem) {
   }
 }
 
-async function fetchSingleRequestFromCloud(reqId) {
+async function fetchSingleRequestFromCloud(reqId, timeoutMs = 2500) {
   if (!isCloudActive() || !reqId) return null;
   try {
-    const doc = await window.fbDb.collection('requests').doc(reqId).get();
-    if (doc.exists) {
+    const fetchPromise = window.fbDb.collection('requests').doc(reqId).get();
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('Firestore fetch timeout')), timeoutMs)
+    );
+    const doc = await Promise.race([fetchPromise, timeoutPromise]);
+    if (doc && doc.exists) {
       return doc.data();
     }
   } catch (err) {
-    console.error('Failed to fetch single request from Firestore:', reqId, err);
+    console.warn('Fast fallback from Firestore single fetch:', reqId, err.message || err);
   }
   return null;
 }

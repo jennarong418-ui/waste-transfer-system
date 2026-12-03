@@ -39,6 +39,11 @@ if (window.isFirebaseEnabled()) {
     window.fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
     window.fbAuth = firebase.auth();
     window.fbDb = firebase.firestore();
+    // ป้องกัน Firewall/Proxy องค์กรบล็อก WebChannel ซึ่งทำให้โหลดค้าง 10-20 วินาที
+    window.fbDb.settings({
+      experimentalAutoDetectLongPolling: true,
+      merge: true
+    });
     console.log('✅ เชื่อมต่อ Firebase Cloud สำเร็จ:', FIREBASE_CONFIG.projectId);
   } catch (err) {
     console.error('❌ ตั้งค่า Firebase ไม่สำเร็จ:', err);
