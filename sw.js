@@ -1,8 +1,9 @@
-const CACHE_NAME = 'wms-cache-v1';
+const CACHE_NAME = 'wms-cache-v2';
 const ASSETS = [
   './',
   './index.html',
   './admin.html',
+  './auth.js',
   './employees.js',
   './manifest.json'
 ];
