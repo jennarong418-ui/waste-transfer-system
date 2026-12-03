@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wms-cache-v5';
+const CACHE_NAME = 'wms-cache-v6';
 const ASSETS = [
   './',
   './index.html',
