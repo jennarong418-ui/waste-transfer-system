@@ -89,7 +89,7 @@
       </div>
 
       <!-- Auth Tabs: Login vs Register -->
-      <div class="flex border-b border-slate-200 bg-slate-50 text-xs font-semibold text-center">
+      <div id="authTopTabs" class="flex border-b border-slate-200 bg-slate-50 text-xs font-semibold text-center">
         <button type="button" id="authTabLogin" onclick="switchAuthTab('login')" class="flex-1 py-3.5 border-b-2 border-indigo-600 text-indigo-700 bg-white font-bold transition">
           เข้าสู่ระบบ (Login)
         </button>
@@ -103,14 +103,20 @@
         <!-- LOGIN FORM -->
         <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">ชื่อผู้ใช้ / รหัสพนักงาน / รหัสคู่ค้า <span class="text-red-500">*</span></label>
+            <label class="block font-semibold text-slate-700 mb-1">ชื่อผู้ใช้ / รหัสพนักงาน / รหัสคู่ค้า / อีเมล <span class="text-red-500">*</span></label>
             <div class="relative">
               <i data-lucide="user" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input type="text" id="login_username" required placeholder="เช่น emp1, vendor1 หรือรหัส TP..." class="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2.5 text-slate-900 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition text-xs">
+              <input type="text" id="login_username" required placeholder="เช่น emp1, TP01095 หรืออีเมลของคุณ..." class="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2.5 text-slate-900 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition text-xs">
             </div>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">รหัสผ่าน (Password) <span class="text-red-500">*</span></label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-semibold text-slate-700">รหัสผ่าน (Password) <span class="text-red-500">*</span></label>
+              <a href="javascript:void(0)" onclick="switchAuthTab('forgot')" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1">
+                <i data-lucide="key-round" class="w-3 h-3"></i>
+                <span>ลืมรหัสผ่าน?</span>
+              </a>
+            </div>
             <div class="relative">
               <i data-lucide="lock" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
               <input type="password" id="login_password" required placeholder="กรอกรหัสผ่านของคุณ" class="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2.5 text-slate-900 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition text-xs">
@@ -119,13 +125,57 @@
 
           <div id="loginError" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-medium"></div>
           
-          <button type="submit" class="w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+          <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold shadow-sm transition flex items-center justify-center gap-1.5">
             <i data-lucide="log-in" class="w-4 h-4"></i>
             <span>เข้าสู่ระบบ</span>
           </button>
           
           <div class="pt-2 border-t border-slate-100 text-center text-[11px] text-slate-500">
             ยังไม่มีบัญชีผู้ใช้งาน? <a href="javascript:void(0)" onclick="switchAuthTab('register')" class="text-indigo-700 font-bold hover:underline">คลิกที่นี่เพื่อลงทะเบียนใหม่</a>
+          </div>
+        </form>
+
+        <!-- FORGOT PASSWORD FORM -->
+        <form id="forgotPasswordForm" onsubmit="handleForgotSubmit(event)" class="space-y-4 hidden">
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-lg p-3 text-[11px] text-slate-600 leading-relaxed">
+            <p id="forgotModeHint">
+              กรอก <strong>อีเมลที่ลงทะเบียนไว้</strong> (หรือชื่อผู้ใช้ / รหัสพนักงาน) ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปยังอีเมลของคุณ
+            </p>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">อีเมล / ชื่อผู้ใช้ / รหัสพนักงาน <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+              <input type="text" id="forgot_identifier" required placeholder="เช่น somchai.j@agc.com หรือ TP01095" class="w-full border border-slate-300 rounded-lg pl-9 pr-3 py-2.5 text-slate-900 focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 transition text-xs">
+            </div>
+          </div>
+
+          <!-- Extra fields shown only in Local Fallback Mode (when Firebase config is not filled yet) -->
+          <div id="forgotLocalFields" class="hidden space-y-3 pt-1">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">ยืนยันอีเมลที่ลงทะเบียนไว้ <span class="text-red-500">*</span></label>
+              <input type="email" id="forgot_verify_email" placeholder="กรอกอีเมลที่ตรงกับบัญชีของคุณ" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-600 text-xs">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">กำหนดรหัสผ่านใหม่ <span class="text-red-500">*</span></label>
+              <input type="password" id="forgot_new_password" placeholder="ตั้งรหัสผ่านใหม่ที่ต้องการ" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-600 text-xs">
+            </div>
+          </div>
+
+          <div id="forgotError" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-medium"></div>
+          <div id="forgotSuccess" class="hidden p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium"></div>
+
+          <button type="submit" id="forgotSubmitBtn" class="w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span id="forgotSubmitBtnText">ส่งลิงก์รีเซ็ตรหัสผ่าน</span>
+          </button>
+
+          <div class="pt-2 border-t border-slate-100 text-center text-[11px]">
+            <a href="javascript:void(0)" onclick="switchAuthTab('login')" class="text-slate-600 hover:text-indigo-700 font-semibold inline-flex items-center gap-1">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>กลับไปหน้าเข้าสู่ระบบ</span>
+            </a>
           </div>
         </form>
 
@@ -145,8 +195,8 @@
               <input type="text" id="reg_username" required placeholder="เช่น somchai" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-600 text-xs">
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">ตั้งรหัสผ่าน (Password) <span class="text-red-500">*</span></label>
-              <input type="password" id="reg_password" required placeholder="กำหนดรหัสผ่าน" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-600 text-xs">
+              <label class="block font-semibold text-slate-700 mb-1">ตั้งรหัสผ่าน (อย่างน้อย 6 ตัว) <span class="text-red-500">*</span></label>
+              <input type="password" id="reg_password" required minlength="6" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-600 text-xs">
             </div>
           </div>
 
@@ -193,7 +243,7 @@
 
           <div id="registerError" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-medium"></div>
 
-          <button type="submit" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold shadow-sm transition flex items-center justify-center gap-1.5 mt-2">
+          <button type="submit" id="registerSubmitBtn" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-bold shadow-sm transition flex items-center justify-center gap-1.5 mt-2">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
             <span>ลงทะเบียนและเข้าใช้งานทันที</span>
           </button>
@@ -203,6 +253,11 @@
           </div>
         </form>
 
+      </div>
+
+      <!-- Firebase Database Status Footer -->
+      <div id="firebaseStatusFooter" class="px-6 py-2.5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
+        <!-- Populated dynamically -->
       </div>
     </div>
 
@@ -658,6 +713,11 @@
     </div>
   </div>
 
+  <!-- Firebase SDK (Compat) & Config -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="employees.js"></script>
   <script src="auth.js"></script>
   <script>
@@ -1554,6 +1614,9 @@
 
       data.unshift(newRequest);
       saveStoredData(data);
+      if (typeof saveSingleRequestToCloud === 'function') {
+        saveSingleRequestToCloud(newRequest);
+      }
 
       document.getElementById('lastSubmittedId').innerText = newId;
       document.getElementById('submitSuccessCard').classList.remove('hidden');
@@ -2330,17 +2393,33 @@
       }
     }
 
-    // --- Authentication & Landing Gate Handlers ---
+    // --- Authentication, Forgot Password & Landing Gate Handlers ---
+    function updateCloudStatusBadge() {
+      const footer = document.getElementById('firebaseStatusFooter');
+      if (!footer) return;
+      if (typeof isCloudActive === 'function' && isCloudActive()) {
+        footer.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="text-emerald-700 font-medium">เชื่อมต่อฐานข้อมูลกลาง Firebase Cloud แล้ว</span>`;
+      } else {
+        footer.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>โหมดทดสอบ Local (ตั้งค่า Firebase ได้ที่ไฟล์ <code class="font-mono text-slate-700">firebase-config.js</code>)</span>`;
+      }
+    }
+
     function switchAuthTab(tab) {
       const loginForm = document.getElementById('loginForm');
       const registerForm = document.getElementById('registerForm');
+      const forgotForm = document.getElementById('forgotPasswordForm');
+      const topTabs = document.getElementById('authTopTabs');
       const tabLogin = document.getElementById('authTabLogin');
       const tabRegister = document.getElementById('authTabRegister');
       const title = document.getElementById('authModalTitle');
 
+      loginForm.classList.add('hidden');
+      registerForm.classList.add('hidden');
+      if (forgotForm) forgotForm.classList.add('hidden');
+
       if (tab === 'login') {
+        if (topTabs) topTabs.classList.remove('hidden');
         loginForm.classList.remove('hidden');
-        registerForm.classList.add('hidden');
         tabLogin.className = 'flex-1 py-3.5 border-b-2 border-indigo-600 text-indigo-700 bg-white font-bold transition';
         tabRegister.className = 'flex-1 py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
         if (title) title.innerText = 'เข้าสู่ระบบเพื่อใช้งาน';
@@ -2348,8 +2427,8 @@
           const u = document.getElementById('login_username');
           if (u) u.focus();
         }, 80);
-      } else {
-        loginForm.classList.add('hidden');
+      } else if (tab === 'register') {
+        if (topTabs) topTabs.classList.remove('hidden');
         registerForm.classList.remove('hidden');
         tabLogin.className = 'flex-1 py-3.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition';
         tabRegister.className = 'flex-1 py-3.5 border-b-2 border-indigo-600 text-indigo-700 bg-white font-bold transition';
@@ -2358,9 +2437,50 @@
           const u = document.getElementById('reg_username');
           if (u) u.focus();
         }, 80);
+      } else if (tab === 'forgot') {
+        if (topTabs) topTabs.classList.add('hidden');
+        if (forgotForm) forgotForm.classList.remove('hidden');
+        if (title) title.innerText = 'กู้คืน / ตั้งรหัสผ่านใหม่ (Forgot Password)';
+
+        // Adjust Forgot Password UI based on Firebase vs Local mode
+        const localFields = document.getElementById('forgotLocalFields');
+        const verifyEmail = document.getElementById('forgot_verify_email');
+        const newPass = document.getElementById('forgot_new_password');
+        const btnText = document.getElementById('forgotSubmitBtnText');
+        const hint = document.getElementById('forgotModeHint');
+
+        if (typeof isCloudActive === 'function' && isCloudActive()) {
+          if (localFields) localFields.classList.add('hidden');
+          if (verifyEmail) verifyEmail.removeAttribute('required');
+          if (newPass) newPass.removeAttribute('required');
+          if (btnText) btnText.innerText = 'ส่งลิงก์รีเซ็ตรหัสผ่านทางอีเมล';
+          if (hint) hint.innerHTML = 'กรอก <strong>อีเมลที่ลงทะเบียนไว้</strong> (หรือชื่อผู้ใช้ / รหัสพนักงาน) ระบบ Firebase จะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปยังอีเมลของคุณทันที';
+        } else {
+          if (localFields) localFields.classList.remove('hidden');
+          if (verifyEmail) verifyEmail.setAttribute('required', 'required');
+          if (newPass) newPass.setAttribute('required', 'required');
+          if (btnText) btnText.innerText = 'ยืนยันการตั้งรหัสผ่านใหม่';
+          if (hint) hint.innerHTML = 'ยืนยัน <strong>ชื่อผู้ใช้/รหัสพนักงาน</strong> และ <strong>อีเมลที่ลงทะเบียนไว้</strong> เพื่อกำหนดรหัสผ่านใหม่ (เมื่อเชื่อม Firebase ระบบจะส่งลิงก์รีเซ็ตเข้าอีเมลอัตโนมัติ)';
+        }
+
+        // Pre-fill identifier if user already typed in login box
+        const typedLogin = document.getElementById('login_username').value.trim();
+        const forgotInput = document.getElementById('forgot_identifier');
+        if (typedLogin && forgotInput && !forgotInput.value) {
+          forgotInput.value = typedLogin;
+        }
+        setTimeout(() => {
+          if (forgotInput) forgotInput.focus();
+        }, 80);
       }
+
       document.getElementById('loginError').classList.add('hidden');
       document.getElementById('registerError').classList.add('hidden');
+      const fErr = document.getElementById('forgotError');
+      const fSuc = document.getElementById('forgotSuccess');
+      if (fErr) fErr.classList.add('hidden');
+      if (fSuc) fSuc.classList.add('hidden');
+      lucide.createIcons();
     }
 
     function handleRegCodeInput(val) {
@@ -2434,21 +2554,71 @@
       lucide.createIcons();
     }
 
-    function handleLoginSubmit(e) {
+    async function handleLoginSubmit(e) {
       e.preventDefault();
       const u = document.getElementById('login_username').value;
       const p = document.getElementById('login_password').value;
-      const res = loginUser(u, p);
-      if (res.success) {
-        enterAuthenticatedApp(res.user);
-      } else {
-        const errEl = document.getElementById('loginError');
-        errEl.innerText = res.message;
-        errEl.classList.remove('hidden');
+      const btn = document.getElementById('loginSubmitBtn');
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-70');
+      }
+      try {
+        const res = await loginUserAsync(u, p);
+        if (res.success) {
+          enterAuthenticatedApp(res.user);
+        } else {
+          errEl.innerText = res.message;
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-70');
+        }
       }
     }
 
-    function handleRegisterSubmit(e) {
+    async function handleForgotSubmit(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('forgot_identifier').value;
+      const verifyEmail = document.getElementById('forgot_verify_email') ? document.getElementById('forgot_verify_email').value : '';
+      const newPass = document.getElementById('forgot_new_password') ? document.getElementById('forgot_new_password').value : '';
+      const btn = document.getElementById('forgotSubmitBtn');
+      const errEl = document.getElementById('forgotError');
+      const sucEl = document.getElementById('forgotSuccess');
+
+      errEl.classList.add('hidden');
+      sucEl.classList.add('hidden');
+
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-70');
+      }
+      try {
+        const res = await resetPasswordAsync(identifier, verifyEmail, newPass);
+        if (res.success) {
+          sucEl.innerText = '✅ ' + res.message;
+          sucEl.classList.remove('hidden');
+          if (document.getElementById('forgot_new_password')) {
+            document.getElementById('forgot_new_password').value = '';
+          }
+        } else {
+          errEl.innerText = res.message;
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-70');
+        }
+      }
+    }
+
+    async function handleRegisterSubmit(e) {
       e.preventDefault();
       const uType = document.getElementById('reg_user_type').value;
       const deptVal = uType === 'บริษัทคู่ค้า'
@@ -2466,13 +2636,27 @@
         phone: document.getElementById('reg_phone').value
       };
 
-      const res = registerUser(userData);
-      if (res.success) {
-        enterAuthenticatedApp(res.user);
-      } else {
-        const errEl = document.getElementById('registerError');
-        errEl.innerText = res.message;
-        errEl.classList.remove('hidden');
+      const btn = document.getElementById('registerSubmitBtn');
+      const errEl = document.getElementById('registerError');
+      errEl.classList.add('hidden');
+
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-70');
+      }
+      try {
+        const res = await registerUserAsync(userData);
+        if (res.success) {
+          enterAuthenticatedApp(res.user);
+        } else {
+          errEl.innerText = res.message;
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-70');
+        }
       }
     }
 
@@ -2532,8 +2716,20 @@
       // Ensure initial demo data and default users are persisted immediately on first load
       getStoredData();
       getUsers();
+      updateCloudStatusBadge();
       
       addWasteItem(); // Initialize first waste item row
+
+      // Start real-time Firestore sync for requests if Firebase is configured
+      if (typeof startCloudRequestsSync === 'function') {
+        startCloudRequestsSync(() => {
+          const trackView = document.getElementById('viewTrack');
+          const trackInput = document.getElementById('trackSearchInput');
+          if (trackView && !trackView.classList.contains('hidden') && trackInput && trackInput.value.trim()) {
+            searchTrackStatus();
+          }
+        });
+      }
 
       const user = getCurrentUser();
       if (user) {

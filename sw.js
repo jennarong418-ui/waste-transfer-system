@@ -1,8 +1,9 @@
-const CACHE_NAME = 'wms-cache-v2';
+const CACHE_NAME = 'wms-cache-v4';
 const ASSETS = [
   './',
   './index.html',
   './admin.html',
+  './firebase-config.js',
   './auth.js',
   './employees.js',
   './manifest.json'

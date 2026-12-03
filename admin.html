@@ -433,6 +433,11 @@
     </div>
   </div>
 
+  <!-- Firebase SDK (Compat) & Config -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="auth.js"></script>
   <script>
     const STORAGE_KEY = 'waste_transfer_requests_data_v1';
@@ -1367,6 +1372,9 @@
       }
 
       saveStoredData(data);
+      if (typeof saveSingleRequestToCloud === 'function') {
+        saveSingleRequestToCloud(target);
+      }
       closeActionModal();
     }
 
@@ -1397,6 +1405,9 @@
       target.status = 'COMPLETED';
 
       saveStoredData(data);
+      if (typeof saveSingleRequestToCloud === 'function') {
+        saveSingleRequestToCloud(target);
+      }
       closeActionModal();
     }
 
@@ -1597,12 +1608,20 @@
       }
     }
 
-    function checkUrlDeepLink() {
+    async function checkUrlDeepLink() {
       applyAutoLoginSession();
       const params = new URLSearchParams(window.location.search);
       const reqId = params.get('id');
       const action = params.get('action');
       const encodedData = params.get('data');
+
+      // Start real-time Firestore sync for dashboard
+      if (typeof startCloudRequestsSync === 'function') {
+        startCloudRequestsSync(() => {
+          renderStats();
+          renderTable();
+        });
+      }
 
       // Auto-import data if passed in URL (across browsers/devices)
       let data = getStoredData();
@@ -1624,6 +1643,21 @@
       }
 
       if (reqId) {
+        // Try fetching fresh record from Firebase Cloud first if configured
+        if (typeof fetchSingleRequestFromCloud === 'function' && typeof isCloudActive === 'function' && isCloudActive()) {
+          const cloudReq = await fetchSingleRequestFromCloud(reqId);
+          if (cloudReq && cloudReq.id) {
+            data = getStoredData();
+            const idx = data.findIndex(d => d.id.toLowerCase() === cloudReq.id.toLowerCase());
+            if (idx >= 0) {
+              data[idx] = cloudReq;
+            } else {
+              data.unshift(cloudReq);
+            }
+            saveStoredData(data);
+          }
+        }
+
         // Find existing record
         let found = data.find(d => d.id.toLowerCase() === reqId.toLowerCase());
         
