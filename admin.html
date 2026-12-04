@@ -37,22 +37,60 @@
     input, select, textarea {
       font-size: 14px;
     }
-    @media print {
-      body * {
-        visibility: hidden;
+    /* A4 Paper Preview & Print Styling */
+    .a4-sheet {
+      width: 100%;
+      max-width: 210mm;
+    }
+    @media (min-width: 640px) {
+      .a4-sheet {
+        min-height: 297mm;
       }
-      #printableArea, #printableArea * {
-        visibility: visible;
+    }
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body > *:not(#pdfModalContainer) {
+        display: none !important;
+      }
+      #pdfModalContainer {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+      #pdfModalCard {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
       }
       #printableArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        margin: 0;
-        padding: 20px;
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
         box-shadow: none !important;
-        border: none !important;
       }
       .no-print {
         display: none !important;
@@ -289,19 +327,32 @@
     </div>
   </div>
 
-  <!-- Modal: PDF Document Preview -->
-  <div id="pdfModalContainer" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto no-print">
-    <div class="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto relative border border-slate-300">
-      
-      <button onclick="closePrintPreview()" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 p-1 rounded transition">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
+  <!-- Modal: PDF Document Preview (A4 Size) -->
+  <div id="pdfModalContainer" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden flex flex-col items-center justify-start p-3 sm:p-6 overflow-y-auto">
+    
+    <!-- Top Floating Action Bar (Screen Only) -->
+    <div class="no-print w-full max-w-[210mm] mb-3 flex items-center justify-between bg-slate-900 text-white px-4 py-2.5 rounded-lg shadow-lg">
+      <div class="flex items-center gap-2 text-xs font-medium">
+        <i data-lucide="file-text" class="w-4 h-4 text-indigo-400"></i>
+        <span>ตัวอย่างเอกสารขนาด A4 (210 × 297 mm)</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5 transition shadow-xs">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> พิมพ์ / บันทึก PDF
+        </button>
+        <button onclick="closePrintPreview()" class="bg-slate-700 hover:bg-slate-600 text-slate-100 px-3 py-1.5 rounded text-xs font-medium transition">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
 
+    <div id="pdfModalCard" class="a4-sheet bg-white rounded-sm shadow-2xl relative border border-slate-300 flex flex-col">
       <!-- Printable Area -->
-      <div id="printableArea" class="p-6 sm:p-8 bg-white text-slate-900 font-sans">
-        <div class="border border-slate-400 p-6 rounded space-y-6">
+      <div id="printableArea" class="p-5 sm:p-[14mm] bg-white text-slate-900 font-sans flex-1 flex flex-col">
+        <div class="border border-slate-400 p-5 rounded flex-1 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
           
-          <div class="flex justify-between items-start border-b border-slate-400 pb-4">
+          <div class="flex justify-between items-start border-b border-slate-400 pb-3">
             <div>
               <h1 class="text-base font-bold tracking-wide">ใบขอโอนย้ายของเสียเข้าโรงจัดเก็บ</h1>
               <p class="text-[11px] text-slate-500">WASTE TRANSFER REQUEST & APPROVAL FORM</p>
@@ -390,9 +441,11 @@
               </div>
             </div>
           </div>
+          </div>
 
-          <!-- Signature Section (ลงลายเซ็นและวันที่อัตโนมัติจากระบบ) -->
-          <div class="grid grid-cols-3 gap-6 pt-4 text-center text-xs">
+          <!-- Signature Section (ลงลายเซ็นและวันที่อัตโนมัติจากระบบ - จัดชิดส่วนท้ายกระดาษ A4) -->
+          <div class="pt-4">
+            <div class="grid grid-cols-3 gap-6 pt-2 text-center text-xs">
             <div>
               <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center">
                 <span id="pdf_sig_requester" class="font-serif italic font-bold text-slate-900 text-sm tracking-wide"></span>
@@ -417,15 +470,16 @@
               <p class="font-medium text-slate-800">เจ้าหน้าที่โรงจัดเก็บ</p>
               <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_receiver_date">.......................................</span></p>
             </div>
-          </div>
+            </div>
 
-          <div class="no-print pt-4 flex justify-end gap-2 border-t border-slate-200 mt-4">
-            <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded text-xs font-medium flex items-center gap-1.5 transition">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i> พิมพ์ / บันทึก PDF
-            </button>
-            <button onclick="closePrintPreview()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded text-xs font-medium transition">
-              ปิดหน้าต่าง
-            </button>
+            <div class="no-print pt-4 flex justify-end gap-2 border-t border-slate-200 mt-4">
+              <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded text-xs font-medium flex items-center gap-1.5 transition">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> พิมพ์ / บันทึก PDF
+              </button>
+              <button onclick="closePrintPreview()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded text-xs font-medium transition">
+                ปิดหน้าต่าง
+              </button>
+            </div>
           </div>
 
         </div>
@@ -1423,6 +1477,9 @@
       document.getElementById('pdf_requester').innerText = item.requester;
       document.getElementById('pdf_dept').innerText = item.department;
       document.getElementById('pdf_mgr_assigned').innerText = item.managerAssigned ? (item.managerEmail ? `${item.managerAssigned} (${item.managerEmail})` : item.managerAssigned) : '-';
+      if (document.getElementById('pdf_notes')) {
+        document.getElementById('pdf_notes').innerText = item.notes || '-';
+      }
       // Render waste items table in PDF
       const tbody = document.getElementById('pdf_items_tbody');
       if (tbody) {
