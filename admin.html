@@ -1344,6 +1344,8 @@
               to_name: ehs.name,
               from_name: `${req.requester} (ผจก. ${req.managerApproval ? req.managerApproval.approver : 'อนุมัติแล้ว'})`,
               requester_code: req.requesterCode || '-',
+              requester_email: req.requesterEmail || '',
+              requester_phone: req.requesterPhone || '',
               department: `${req.department} ➡️ ผ่าน ผจก. แล้ว`,
               request_id: req.id,
               item_name: `[รอ EHS พิจารณา] ${req.itemName}`,
@@ -1363,17 +1365,28 @@
     async function sendNotificationToRequester(req, step, isApproved) {
       if (!POWER_AUTOMATE_WEBHOOK_URL) return;
       const targetEmail = req.requesterEmail;
-      if (!targetEmail) return; // No email provided (e.g. employee without external email)
+      if (!targetEmail) return;
 
       const origin = window.location.origin;
       const pathname = window.location.pathname;
       const basePath = pathname.substring(0, pathname.lastIndexOf('/') + 1);
       const trackUrl = `${origin}${basePath}index.html?track=${encodeURIComponent(req.id)}`;
 
-      const stepName = step === 'manager' ? 'ผู้จัดการแผนก' : 'เจ้าหน้าที่ EHS';
-      const statusTitle = isApproved ? 'อนุมัติเรียบร้อย' : 'ไม่อนุมัติ (ขอให้แก้ไข)';
-      const approverName = step === 'manager' ? req.managerApproval?.approver : req.ehsApproval?.approver;
-      const comments = step === 'manager' ? req.managerApproval?.comments : req.ehsApproval?.comments;
+      let stepName = 'ผู้จัดการแผนก';
+      let statusTitle = isApproved ? 'อนุมัติเรียบร้อย' : 'ไม่อนุมัติ (ขอให้แก้ไข)';
+      let approverName = req.managerApproval?.approver || '-';
+      let comments = req.managerApproval?.comments || '-';
+
+      if (step === 'ehs') {
+        stepName = 'เจ้าหน้าที่ EHS';
+        approverName = req.ehsApproval?.approver || '-';
+        comments = req.ehsApproval?.comments || '-';
+      } else if (step === 'storage') {
+        stepName = 'เจ้าหน้าที่โรงจัดเก็บ';
+        statusTitle = 'รับเข้าโรงจัดเก็บเรียบร้อยแล้ว';
+        approverName = req.storageReceiving?.receiver || '-';
+        comments = `โซนจัดเก็บ: ${req.storageReceiving?.location || '-'} | ปริมาณรับจริง: ${req.storageReceiving?.actualQty || req.quantity} ${req.unit}`;
+      }
 
       try {
         await fetch(POWER_AUTOMATE_WEBHOOK_URL, {
@@ -1386,13 +1399,15 @@
             to_name: req.requester,
             from_name: `ระบบแจ้งผลการอนุมัติ (${stepName})`,
             requester_code: req.requesterCode || '-',
+            requester_email: req.requesterEmail || '',
+            requester_phone: req.requesterPhone || '',
             department: req.department,
             request_id: req.id,
-            item_name: `[แจ้งผล ${statusTitle}] ${req.itemName}`,
+            item_name: `[แจ้งผล: ${statusTitle}] ${req.itemName}`,
             category: req.category,
             quantity: `${req.quantity} ${req.unit}`,
             packaging: req.packaging,
-            notes: `ผู้พิจารณา: ${approverName} | ผล: ${statusTitle} | ความคิดเห็น: ${comments || '-'}`,
+            notes: `ผู้ดำเนินการ: ${approverName} (${stepName}) | สถานะ: ${statusTitle} | รายละเอียด: ${comments}`,
             approve_url: trackUrl
           })
         });
@@ -1477,6 +1492,9 @@
         notes: 'ตรวจรับเข้าโรงจัดเก็บเรียบร้อย'
       };
       target.status = 'COMPLETED';
+
+      // แจ้งเตือนผู้ขอส่งเมื่อรับเข้าโรงจัดเก็บเรียบร้อย
+      sendNotificationToRequester(target, 'storage', true);
 
       saveStoredData(data);
       if (typeof saveSingleRequestToCloud === 'function') {
