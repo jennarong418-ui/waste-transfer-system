@@ -2526,6 +2526,12 @@
     }
 
     function enterAuthenticatedApp(user) {
+      // หากเป็นบัญชีกลุ่มผู้อนุมัติ (Admin / Manager / EHS) ให้เข้าสู่หน้าอนุมัติ (admin.html) ทันทีโดยไม่ผ่านหน้าฟอร์มขอส่ง
+      if (user && typeof isApproverRole === 'function' && isApproverRole(user.role)) {
+        window.location.replace('admin.html');
+        return;
+      }
+
       const landing = document.getElementById('authLandingScreen');
       const header = document.getElementById('appHeader');
       const main = document.getElementById('appMain');

@@ -62,6 +62,42 @@ const DEFAULT_USERS = [
   }
 ];
 
+// ============================================================================
+// 👤 บัญชีผู้อนุมัติ (Approver Accounts) - ล็อกอินแล้วเข้าหน้าอนุมัติ admin.html ทันที
+// ============================================================================
+const APPROVER_ACCOUNTS = [
+  { username: 'jennarong.noom', password: 'Adm@1095', name: 'เจนณรงค์ หนูมา (Admin)', role: 'admin', dept: 'EHS', email: 'jennarong.noom@agc.com' },
+  { username: 'kanrattha.anup', password: 'Ehs@2401', name: 'กัญจน์รัชฐาน์ อนุพันธ์', role: 'ehs', dept: 'EHS', email: 'kanrattha.anup@agc.com' },
+  { username: 'ehs.officer', password: 'Ehs@2402', name: 'EHS Officer', role: 'ehs', dept: 'EHS', email: 'ehs@agc.com' },
+  { username: 'sukit.jaiy', password: 'Mgr@1101', name: 'สุกิจ ใจยินดี', role: 'manager', dept: 'RPD1', email: 'sukit.jaiy@agc.com' },
+  { username: 'prayad.klai', password: 'Mgr@1102', name: 'ประหยัด ไกลกล', role: 'manager', dept: 'RPD1', email: 'prayad.klai@agc.com' },
+  { username: 'pramote.amph', password: 'Mgr@1201', name: 'ปราโมทย์ อำพนธ์', role: 'manager', dept: 'RPD2', email: 'pramote.amph@agc.com' },
+  { username: 'teerapat.sakda', password: 'Mgr@1202', name: 'ธีรพัฒน์ ศักดา', role: 'manager', dept: 'RPD2', email: 'teerapat.sakda@agc.com' },
+  { username: 'sorawit.yooy', password: 'Mgr@1301', name: 'สรวิชญ์ อยู่เย็น', role: 'manager', dept: 'RPD2 (MTP3)', email: 'sorawit.yooy@agc.com' },
+  { username: 'pithan.krai', password: 'Mgr@1401', name: 'พิทาน ไกรลพ', role: 'manager', dept: 'MNTR', email: 'pithan.krai@agc.com' },
+  { username: 'chakkrit.kong', password: 'Mgr@1402', name: 'จักรกฤษณ์ คงศาศวัต', role: 'manager', dept: 'MNTR', email: 'chakkrit.kong@agc.com' },
+  { username: 'channarong.yoot', password: 'Mgr@1403', name: 'ชาญณรงค์ ยุทธวารี', role: 'manager', dept: 'MNTR', email: 'channarong.yoot@agc.com' },
+  { username: 'naruephol.yamk', password: 'Mgr@1404', name: 'นฤพล แย้มโกสุม', role: 'manager', dept: 'MNTR', email: 'naruephol.yamk@agc.com' },
+  { username: 'tuanjai.sean', password: 'Mgr@1501', name: 'เตือนใจ เสียงประเสริฐ', role: 'manager', dept: 'HRA', email: 'tuanjai.sean@agc.com' },
+  { username: 'rat.rojj', password: 'Mgr@1601', name: 'รัตน์ โรจนาปิยาวงศ์', role: 'manager', dept: 'QC', email: 'rat.rojj@agc.com' },
+  { username: 'chutiphon.pold', password: 'Mgr@1701', name: 'ชุติพนธ์ พลเดช', role: 'manager', dept: 'PMO2', email: 'chutiphon.pold@agc.com' },
+  { username: 'nattaporn.bori', password: 'Mgr@1801', name: 'ณัฐพร บริสุทธิ์เพ็ชร์', role: 'manager', dept: 'CC', email: 'nattaporn.bori@agc.com' },
+  { username: 'sakulroj.pran', password: 'Mgr@1901', name: 'สกุลโรจน์ ปราณีตพลกรัง', role: 'manager', dept: 'LOG', email: 'sakulroj.pran@agc.com' }
+];
+
+function isApproverRole(role) {
+  return role === 'admin' || role === 'manager' || role === 'ehs';
+}
+
+function findApproverAccount(identifier, password) {
+  const clean = (identifier || '').trim().toLowerCase();
+  const acc = APPROVER_ACCOUNTS.find(a =>
+    (a.username.toLowerCase() === clean || a.email.toLowerCase() === clean) && a.password === password
+  );
+  if (!acc) return null;
+  return { ...acc, password: undefined, code: '-', userType: 'พนักงาน', phone: '' };
+}
+
 function isCloudActive() {
   return typeof window.isFirebaseEnabled === 'function' && window.isFirebaseEnabled() && window.fbAuth && window.fbDb;
 }
@@ -160,8 +196,7 @@ async function registerUserAsync(userData) {
       const cred = await window.fbAuth.createUserWithEmailAndPassword(cleanEmail, password);
       const uid = cred.user.uid;
 
-      // Auto-assign admin role if email is admin email
-      const assignedRole = cleanEmail === 'jennarong.noom@agc.com' ? 'admin' : (userData.role || 'requester');
+      const assignedRole = userData.role || 'requester';
 
       const profile = {
         uid: uid,
@@ -218,6 +253,13 @@ async function registerUserAsync(userData) {
 
 // --- LOGIN USER (Firebase Auth + Firestore OR Local Fallback) ---
 async function loginUserAsync(identifier, password) {
+  // Approver accounts first (works in both Firebase and Local mode)
+  const approver = findApproverAccount(identifier, password);
+  if (approver) {
+    setCurrentUser(approver);
+    return { success: true, user: approver };
+  }
+
   if (isCloudActive()) {
     try {
       const resolvedEmail = await resolveUserEmailFromFirestore(identifier);
@@ -334,7 +376,7 @@ async function logoutUser() {
     }
   }
   setCurrentUser(null);
-  window.location.reload();
+  window.location.href = 'index.html';
 }
 
 // ============================================================================

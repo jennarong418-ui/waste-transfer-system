@@ -82,6 +82,10 @@
             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
             <span>สำหรับผู้อนุมัติเท่านั้น (Approver Only)</span>
           </span>
+          <button onclick="logoutUser()" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-md text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>ออกจากระบบ</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1568,25 +1572,45 @@
 
     function applyAutoLoginSession() {
       const params = new URLSearchParams(window.location.search);
+      const reqId = params.get('id');
       const roleParam = params.get('role');
       const userParam = params.get('user');
       const tokenParam = params.get('token');
+      const sessionUser = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
 
-      // Admin Token Bypass or Explicit Admin role parameter
-      if (roleParam === 'admin' || tokenParam === 'admin_secret' || (!roleParam && !userParam)) {
-        // Default direct access to admin.html is Admin (เข้าดูได้ทั้งระบบ)
+      // 1. กรณีคลิกลิงก์อนุมัติจาก Microsoft Teams หรือมีพารามิเตอร์ระบุสิทธิ์
+      if (roleParam === 'admin' || tokenParam === 'admin_secret') {
         currentRole = 'admin';
         currentUser = userParam || 'Admin (ผู้ดูแลระบบ)';
       } else if (roleParam) {
         currentRole = roleParam;
         currentUser = userParam || '';
+      } else if (reqId) {
+        currentRole = 'manager';
+        currentUser = userParam || (sessionUser ? sessionUser.name : 'ผู้จัดการแผนก');
+      } else if (sessionUser && typeof isApproverRole === 'function' && isApproverRole(sessionUser.role)) {
+        // 2. กรณีผู้อนุมัติล็อกอินผ่านหน้าเข้าสู่ระบบโดยตรง
+        currentRole = sessionUser.role;
+        currentUser = sessionUser.name;
+
+        // ตั้งตัวกรองเริ่มต้นเป็นชื่อผู้จัดการที่ล็อกอินเข้ามาอัตโนมัติ (สามารถกดเปลี่ยนดูทั้งหมดได้)
+        if (currentRole === 'manager') {
+          const mgrFilter = document.getElementById('managerFilter');
+          if (mgrFilter) {
+            const hasOption = Array.from(mgrFilter.options).some(opt => opt.value === sessionUser.name);
+            if (hasOption) mgrFilter.value = sessionUser.name;
+          }
+        }
+      } else {
+        // 3. หากเปิด admin.html ตรงๆ โดยไม่ได้ล็อกอิน และไม่ได้มาจากลิงก์ Teams ให้ส่งกลับหน้า Login
+        window.location.replace('index.html');
+        return;
       }
 
       // Update role select element
       const roleSelect = document.getElementById('userRoleSelect');
       if (roleSelect) {
         roleSelect.value = currentRole;
-        // If accessed with a specific non-admin role link (e.g. from Teams), lock or indicate current login
         if (currentUser && currentRole !== 'admin') {
           roleSelect.disabled = true;
           roleSelect.title = `เข้าสู่ระบบในชื่อ: ${currentUser}`;
