@@ -92,6 +92,11 @@
         margin: 0 !important;
         box-shadow: none !important;
       }
+      #pdfSignatureGrid {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+      }
       .no-print {
         display: none !important;
       }
@@ -723,33 +728,48 @@
           </div>
           </div>
 
-          <!-- Signature Section (ลงลายเซ็นและวันที่อัตโนมัติจากระบบ - จัดชิดส่วนท้ายกระดาษ A4) -->
+          <!-- Signature Section (ลงลายเซ็นและวันที่อัตโนมัติ 4 ส่วน - จัดชิดส่วนท้ายกระดาษ A4) -->
           <div class="pt-4">
-            <div class="grid grid-cols-3 gap-6 pt-2 text-center text-xs">
-            <div>
-              <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center">
-                <span id="pdf_sig_requester" class="font-serif italic font-bold text-slate-900 text-sm tracking-wide"></span>
-                <span id="pdf_sig_requester_title" class="text-[10px] text-slate-500 font-mono"></span>
+            <div id="pdfSignatureGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 text-center text-xs">
+              <!-- 1. ผู้ขอส่งของเสีย -->
+              <div>
+                <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center px-1">
+                  <span id="pdf_sig_requester" class="font-serif italic font-bold text-slate-900 text-xs sm:text-sm tracking-wide leading-tight"></span>
+                  <span id="pdf_sig_requester_title" class="text-[10px] text-slate-500 font-mono mt-0.5 leading-tight"></span>
+                </div>
+                <p class="font-semibold text-slate-800 text-[11px]">ผู้ขอส่งของเสีย</p>
+                <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_requester_date">.......................</span></p>
               </div>
-              <p class="font-medium text-slate-800">ผู้ขอส่งของเสีย</p>
-              <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_requester_date">.......................................</span></p>
-            </div>
-            <div>
-              <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center">
-                <span id="pdf_sig_approver" class="font-serif italic font-bold text-indigo-900 text-sm tracking-wide"></span>
-                <span id="pdf_sig_approver_title" class="text-[10px] text-slate-500 font-mono"></span>
+
+              <!-- 2. ผู้จัดการแผนก -->
+              <div>
+                <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center px-1">
+                  <span id="pdf_sig_manager" class="font-serif italic font-bold text-amber-900 text-xs sm:text-sm tracking-wide leading-tight"></span>
+                  <span id="pdf_sig_manager_title" class="text-[10px] text-slate-500 font-mono mt-0.5 leading-tight"></span>
+                </div>
+                <p class="font-semibold text-slate-800 text-[11px]">ผู้จัดการแผนก</p>
+                <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_manager_date">.......................</span></p>
               </div>
-              <p class="font-medium text-slate-800">ผู้จัดการแผนก / EHS</p>
-              <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_approver_date">.......................................</span></p>
-            </div>
-            <div>
-              <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center">
-                <span id="pdf_sig_receiver" class="font-serif italic font-bold text-emerald-900 text-sm tracking-wide"></span>
-                <span id="pdf_sig_receiver_title" class="text-[10px] text-slate-500 font-mono"></span>
+
+              <!-- 3. แผนก EHS -->
+              <div>
+                <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center px-1">
+                  <span id="pdf_sig_ehs" class="font-serif italic font-bold text-indigo-900 text-xs sm:text-sm tracking-wide leading-tight"></span>
+                  <span id="pdf_sig_ehs_title" class="text-[10px] text-slate-500 font-mono mt-0.5 leading-tight"></span>
+                </div>
+                <p class="font-semibold text-slate-800 text-[11px]">แผนก EHS</p>
+                <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_ehs_date">.......................</span></p>
               </div>
-              <p class="font-medium text-slate-800">เจ้าหน้าที่โรงจัดเก็บ</p>
-              <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_receiver_date">.......................................</span></p>
-            </div>
+
+              <!-- 4. เจ้าหน้าที่โรงจัดเก็บ -->
+              <div>
+                <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center px-1">
+                  <span id="pdf_sig_receiver" class="font-serif italic font-bold text-emerald-900 text-xs sm:text-sm tracking-wide leading-tight"></span>
+                  <span id="pdf_sig_receiver_title" class="text-[10px] text-slate-500 font-mono mt-0.5 leading-tight"></span>
+                </div>
+                <p class="font-semibold text-slate-800 text-[11px]">เจ้าหน้าที่โรงจัดเก็บ</p>
+                <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_receiver_date">.......................</span></p>
+              </div>
             </div>
 
             <div class="no-print pt-4 flex justify-end gap-2 border-t border-slate-200 mt-4">
@@ -2098,26 +2118,35 @@
         document.getElementById('pdf_storage_date').innerText = '-';
       }
 
-      // Render Auto Signatures & Dates (ลายเซ็นและวันที่อัตโนมัติ)
-      // 1. Requester
+      // Render Auto Signatures & Dates (ลายเซ็นและวันที่อัตโนมัติ 4 ส่วน)
+      // 1. ผู้ขอส่งของเสีย (Requester)
       document.getElementById('pdf_sig_requester').innerText = item.requester || '-';
       document.getElementById('pdf_sig_requester_title').innerText = item.requesterCode ? `[${item.requesterCode}] ${item.department}` : item.department;
       document.getElementById('pdf_sig_requester_date').innerText = item.createdAt ? item.createdAt.substring(0, 10) : '-';
 
-      // 2. Approver (Manager / EHS)
-      const approvedSigner = item.ehsApproval?.approver || item.managerApproval?.approver;
-      const approvedDate = item.ehsApproval?.date || item.managerApproval?.date;
-      if (approvedSigner) {
-        document.getElementById('pdf_sig_approver').innerText = approvedSigner;
-        document.getElementById('pdf_sig_approver_title').innerText = item.ehsApproval ? '(เจ้าหน้าที่ EHS)' : '(ผู้จัดการแผนก)';
-        document.getElementById('pdf_sig_approver_date').innerText = approvedDate ? approvedDate.substring(0, 10) : '-';
+      // 2. ผู้จัดการแผนก (Department Manager)
+      if (item.managerApproval && item.managerApproval.approver) {
+        document.getElementById('pdf_sig_manager').innerText = item.managerApproval.approver;
+        document.getElementById('pdf_sig_manager_title').innerText = item.managerApproval.status === 'APPROVED' ? '(อนุมัติแล้ว)' : '(ไม่อนุมัติ)';
+        document.getElementById('pdf_sig_manager_date').innerText = item.managerApproval.date ? item.managerApproval.date.substring(0, 10) : '-';
       } else {
-        document.getElementById('pdf_sig_approver').innerText = '';
-        document.getElementById('pdf_sig_approver_title').innerText = '';
-        document.getElementById('pdf_sig_approver_date').innerText = '.......................................';
+        document.getElementById('pdf_sig_manager').innerText = '';
+        document.getElementById('pdf_sig_manager_title').innerText = item.managerAssigned ? `(รอลงนาม: ${item.managerAssigned})` : '';
+        document.getElementById('pdf_sig_manager_date').innerText = '.......................';
       }
 
-      // 3. Storage Receiver
+      // 3. แผนก EHS (EHS Department)
+      if (item.ehsApproval && item.ehsApproval.approver) {
+        document.getElementById('pdf_sig_ehs').innerText = item.ehsApproval.approver;
+        document.getElementById('pdf_sig_ehs_title').innerText = item.ehsApproval.status === 'APPROVED' ? '(เจ้าหน้าที่ EHS)' : '(ไม่อนุมัติ)';
+        document.getElementById('pdf_sig_ehs_date').innerText = item.ehsApproval.date ? item.ehsApproval.date.substring(0, 10) : '-';
+      } else {
+        document.getElementById('pdf_sig_ehs').innerText = '';
+        document.getElementById('pdf_sig_ehs_title').innerText = '';
+        document.getElementById('pdf_sig_ehs_date').innerText = '.......................';
+      }
+
+      // 4. เจ้าหน้าที่โรงจัดเก็บ (Storage Receiver)
       if (item.storageReceiving && item.storageReceiving.receiver) {
         document.getElementById('pdf_sig_receiver').innerText = item.storageReceiving.receiver;
         document.getElementById('pdf_sig_receiver_title').innerText = `(${item.storageReceiving.location || 'คลังจัดเก็บ'})`;
@@ -2125,7 +2154,7 @@
       } else {
         document.getElementById('pdf_sig_receiver').innerText = '';
         document.getElementById('pdf_sig_receiver_title').innerText = '';
-        document.getElementById('pdf_sig_receiver_date').innerText = '.......................................';
+        document.getElementById('pdf_sig_receiver_date').innerText = '.......................';
       }
 
       document.getElementById('pdfModalContainer').classList.remove('hidden');
