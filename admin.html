@@ -300,6 +300,10 @@
         <div id="approvalActionFields" class="space-y-3">
           <div>
             <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อผู้ลงนาม/ผู้อนุมัติ <span class="text-red-500">*</span></label>
+            <select id="ehsSignerSelect" onchange="handleEhsSignerChange(this.value)" class="hidden w-full border border-slate-300 rounded px-3 py-1.5 bg-white text-slate-900 focus:outline-none focus:border-slate-800 text-xs mb-2">
+              <option value="โสภณ โภคทรัพย์">โสภณ โภคทรัพย์</option>
+              <option value="CUSTOM">อื่นๆ (ระบุชื่อ)</option>
+            </select>
             <input type="text" id="actionSignerName" placeholder="ระบุชื่อของคุณ" class="w-full border border-slate-300 rounded px-3 py-1.5 focus:outline-none focus:border-slate-800 text-xs">
           </div>
           <div>
@@ -1270,9 +1274,16 @@
       document.getElementById('storageActionFields').classList.add('hidden');
       document.getElementById('actionComments').value = '';
 
+      const ehsSelect = document.getElementById('ehsSignerSelect');
+      const signerInput = document.getElementById('actionSignerName');
+
       if (step === 'manager') {
         document.getElementById('actionModalTitle').innerText = 'ผู้จัดการแผนก: พิจารณาอนุมัติคำขอ';
-        document.getElementById('actionSignerName').value = selectedRequest.managerAssigned || 'ผู้จัดการแผนก';
+        if (ehsSelect) ehsSelect.classList.add('hidden');
+        if (signerInput) {
+          signerInput.classList.remove('hidden');
+          signerInput.value = selectedRequest.managerAssigned || 'ผู้จัดการแผนก';
+        }
         document.getElementById('actionModalButtons').innerHTML = `
           <button onclick="closeActionModal()" class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded text-xs font-medium">ยกเลิก</button>
           <button onclick="submitApproval('manager', false)" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-medium">ไม่อนุมัติ (Reject)</button>
@@ -1280,7 +1291,14 @@
         `;
       } else if (step === 'ehs') {
         document.getElementById('actionModalTitle').innerText = 'EHS: ตรวจสอบและพิจารณาอนุมัติ';
-        document.getElementById('actionSignerName').value = (currentRole === 'ehs' && currentUser) ? currentUser : 'EHS Officer';
+        if (ehsSelect) {
+          ehsSelect.classList.remove('hidden');
+          ehsSelect.value = 'โสภณ โภคทรัพย์';
+        }
+        if (signerInput) {
+          signerInput.classList.add('hidden');
+          signerInput.value = '';
+        }
         document.getElementById('actionModalButtons').innerHTML = `
           <button onclick="closeActionModal()" class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded text-xs font-medium">ยกเลิก</button>
           <button onclick="submitApproval('ehs', false)" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-medium">ไม่อนุมัติ (Reject)</button>
@@ -1420,9 +1438,26 @@
       }
     }
 
+    function handleEhsSignerChange(val) {
+      const signerInput = document.getElementById('actionSignerName');
+      if (!signerInput) return;
+      if (val === 'CUSTOM') {
+        signerInput.classList.remove('hidden');
+        signerInput.value = '';
+        signerInput.focus();
+      } else {
+        signerInput.classList.add('hidden');
+        signerInput.value = '';
+      }
+    }
+
     function submitApproval(step, isApproved) {
       if (!selectedRequest) return;
-      const signer = document.getElementById('actionSignerName').value.trim();
+      const ehsSelect = document.getElementById('ehsSignerSelect');
+      let signer = document.getElementById('actionSignerName').value.trim();
+      if (step === 'ehs' && ehsSelect && ehsSelect.value !== 'CUSTOM') {
+        signer = ehsSelect.value;
+      }
       const comments = document.getElementById('actionComments').value.trim();
 
       if (!signer) {
