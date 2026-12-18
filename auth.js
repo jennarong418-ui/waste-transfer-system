@@ -67,7 +67,7 @@ const DEFAULT_USERS = [
 // ============================================================================
 const APPROVER_ACCOUNTS = [
   { username: 'jennarong.noom', password: 'Adm@1095', name: 'เจนณรงค์ หนูมา (Admin)', role: 'admin', dept: 'EHS', email: 'jennarong.noom@agc.com' },
-  { username: 'kanrattha.anup', password: 'Ehs@2401', name: 'กัญจน์รัชฐาน์ อนุพันธ์', role: 'ehs', dept: 'EHS', email: 'kanrattha.anup@agc.com' },
+  { username: 'kanrattha.anup', password: 'Ehs@2401', name: 'กัญจน์รัชฐาน์ อนุพันธ์', role: 'manager', dept: 'EHS', email: 'kanrattha.anup@agc.com' },
   { username: 'ehs.officer', password: 'Ehs@2402', name: 'EHS Officer', role: 'ehs', dept: 'EHS', email: 'ehs@agc.com' },
   { username: 'sukit.jaiy', password: 'Mgr@1101', name: 'สุกิจ ใจยินดี', role: 'manager', dept: 'RPD1', email: 'sukit.jaiy@agc.com' },
   { username: 'prayad.klai', password: 'Mgr@1102', name: 'ประหยัด ไกลกล', role: 'manager', dept: 'RPD1', email: 'prayad.klai@agc.com' },
