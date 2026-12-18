@@ -162,7 +162,7 @@
             </select>
           </div>
           
-          <button onclick="resetDemoData()" title="รีเซ็ตข้อมูลตัวอย่าง" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded border border-slate-200 transition">
+          <button id="resetDemoBtn" onclick="resetDemoData()" title="รีเซ็ตข้อมูลตัวอย่าง" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded border border-slate-200 transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -870,6 +870,8 @@
 
     function changeRole(role) {
       currentRole = role;
+      updateRoleVisibilityControls();
+      renderStats();
       renderTable();
     }
 
@@ -905,7 +907,7 @@
     }
 
     function renderStats() {
-      const data = getStoredData();
+      const data = getVisibleRequestsData();
       document.getElementById('stat-total').innerText = data.length;
       document.getElementById('stat-manager').innerText = data.filter(d => d.status === 'WAITING_MANAGER').length;
       document.getElementById('stat-ehs').innerText = data.filter(d => d.status === 'WAITING_EHS').length;
@@ -964,10 +966,12 @@
     }
 
     function renderTable() {
-      const data = getStoredData();
+      const data = getVisibleRequestsData();
       const search = document.getElementById('searchInput').value.toLowerCase().trim();
       const statusFilter = document.getElementById('statusFilter').value;
-      const mgrFilter = document.getElementById('managerFilter') ? document.getElementById('managerFilter').value : 'all';
+      const mgrFilter = (currentRole === 'manager' || !document.getElementById('managerFilter'))
+        ? 'all'
+        : document.getElementById('managerFilter').value;
 
       const filtered = data.filter(item => {
         const matchSearch = item.id.toLowerCase().includes(search) ||
@@ -1253,7 +1257,7 @@
     }
 
     function openApprovalModal(id, step) {
-      const data = getStoredData();
+      const data = getVisibleRequestsData();
       selectedRequest = data.find(d => d.id === id);
       if (!selectedRequest) return;
 
@@ -1504,7 +1508,7 @@
     }
 
     function viewAndPrintPDF(id) {
-      const data = getStoredData();
+      const data = getVisibleRequestsData();
       const item = data.find(d => d.id === id);
       if (!item) return;
 
@@ -1638,7 +1642,7 @@
     }
 
     function exportToCSV() {
-      const data = getStoredData();
+      const data = getVisibleRequestsData();
       if (!data.length) return alert('ไม่มีข้อมูลสำหรับ Export');
 
       const headers = ['รหัสคำขอ', 'วันที่ขอส่ง', 'ประเภทผู้ส่ง', 'รหัสผู้ส่ง', 'ผู้ขอส่ง', 'แผนก/บริษัท', 'ผู้อนุมัติที่ระบุ', 'อีเมลผู้อนุมัติ', 'ประเภทของเสีย', 'รายการของเสีย', 'ปริมาณ', 'หน่วย', 'สถานะ', 'ผู้อนุมัติ(ผจก)', 'ผู้อนุมัติ(EHS)', 'โซนจัดเก็บ'];
@@ -1673,6 +1677,77 @@
     }
 
     let currentUser = null;
+    let currentUserEmail = '';
+    let baseLoginRole = 'admin';
+
+    function normalizeMgrName(name) {
+      return (name || '')
+        .replace(/\s*\(.*?\)\s*/g, '')
+        .replace(/^ผจก\.?\s*/i, '')
+        .trim()
+        .toLowerCase();
+    }
+
+    function isRequestOwnedByCurrentManager(item) {
+      if (!item) return false;
+      if (currentRole !== 'manager') return true;
+
+      // Match by manager email if available
+      if (currentUserEmail && item.managerEmail) {
+        if (item.managerEmail.trim().toLowerCase() === currentUserEmail.trim().toLowerCase()) {
+          return true;
+        }
+      }
+
+      // Match by assigned manager name
+      const cleanCurrent = normalizeMgrName(currentUser);
+      const cleanAssigned = normalizeMgrName(item.managerAssigned);
+      if (cleanCurrent && cleanCurrent !== 'ผู้จัดการแผนก' && cleanAssigned) {
+        if (cleanCurrent === cleanAssigned) {
+          return true;
+        }
+      }
+
+      // Fallback: if opened via direct Teams link without user param (?id=WTR-...&action=approve), allow only that specific ID
+      const params = new URLSearchParams(window.location.search);
+      const urlReqId = params.get('id');
+      if ((!cleanCurrent || cleanCurrent === 'ผู้จัดการแผนก') && urlReqId && item.id.toLowerCase() === urlReqId.toLowerCase()) {
+        return true;
+      }
+
+      return false;
+    }
+
+    function getVisibleRequestsData() {
+      const allData = getStoredData();
+      if (currentRole === 'manager') {
+        return allData.filter(item => isRequestOwnedByCurrentManager(item));
+      }
+      return allData;
+    }
+
+    function updateRoleVisibilityControls() {
+      const mgrFilter = document.getElementById('managerFilter');
+      const resetBtn = document.getElementById('resetDemoBtn');
+
+      // ซ่อนตัวกรองรายชื่อผู้อนุมัติท่านอื่นเมื่ออยู่ในสิทธิ์ผู้จัดการแผนก (เห็นเฉพาะของตนเองเท่านั้น)
+      if (mgrFilter) {
+        if (currentRole === 'manager') {
+          mgrFilter.value = 'all';
+          mgrFilter.classList.add('hidden');
+        } else {
+          mgrFilter.classList.remove('hidden');
+        }
+      }
+
+      if (resetBtn) {
+        if (currentRole === 'admin') {
+          resetBtn.classList.remove('hidden');
+        } else {
+          resetBtn.classList.add('hidden');
+        }
+      }
+    }
 
     function applyAutoLoginSession() {
       const params = new URLSearchParams(window.location.search);
@@ -1686,40 +1761,39 @@
       if (roleParam === 'admin' || tokenParam === 'admin_secret') {
         currentRole = 'admin';
         currentUser = userParam || 'Admin (ผู้ดูแลระบบ)';
+        currentUserEmail = sessionUser?.email || '';
       } else if (roleParam) {
         currentRole = roleParam;
-        currentUser = userParam || '';
+        currentUser = userParam || (sessionUser ? sessionUser.name : '');
+        currentUserEmail = (sessionUser && normalizeMgrName(sessionUser.name) === normalizeMgrName(currentUser)) ? (sessionUser.email || '') : '';
       } else if (reqId) {
         currentRole = 'manager';
         currentUser = userParam || (sessionUser ? sessionUser.name : 'ผู้จัดการแผนก');
+        currentUserEmail = sessionUser?.email || '';
       } else if (sessionUser && typeof isApproverRole === 'function' && isApproverRole(sessionUser.role)) {
         // 2. กรณีผู้อนุมัติล็อกอินผ่านหน้าเข้าสู่ระบบโดยตรง
         currentRole = sessionUser.role;
         currentUser = sessionUser.name;
-
-        // ตั้งตัวกรองเริ่มต้นเป็นชื่อผู้จัดการที่ล็อกอินเข้ามาอัตโนมัติ (สามารถกดเปลี่ยนดูทั้งหมดได้)
-        if (currentRole === 'manager') {
-          const mgrFilter = document.getElementById('managerFilter');
-          if (mgrFilter) {
-            const hasOption = Array.from(mgrFilter.options).some(opt => opt.value === sessionUser.name);
-            if (hasOption) mgrFilter.value = sessionUser.name;
-          }
-        }
+        currentUserEmail = sessionUser.email || '';
       } else {
         // 3. หากเปิด admin.html ตรงๆ โดยไม่ได้ล็อกอิน และไม่ได้มาจากลิงก์ Teams ให้ส่งกลับหน้า Login
         window.location.replace('index.html');
         return;
       }
 
-      // Update role select element
+      baseLoginRole = currentRole;
+
+      // Update role select element (ล็อกไม่ให้ผู้จัดการเปลี่ยนสิทธิ์เพื่อดูข้อมูลคนอื่น)
       const roleSelect = document.getElementById('userRoleSelect');
       if (roleSelect) {
         roleSelect.value = currentRole;
-        if (currentUser && currentRole !== 'admin') {
+        if (currentRole !== 'admin') {
           roleSelect.disabled = true;
-          roleSelect.title = `เข้าสู่ระบบในชื่อ: ${currentUser}`;
+          roleSelect.title = `เข้าสู่ระบบในชื่อ: ${currentUser || currentRole}`;
         }
       }
+
+      updateRoleVisibilityControls();
 
       // Display Logged-in User Badge
       const userBanner = document.getElementById('loggedInUserBanner');
@@ -1734,6 +1808,15 @@
 
     function refreshOpenModalIfMatching(updatedReq) {
       if (!updatedReq || !selectedRequest || selectedRequest.id.toLowerCase() !== updatedReq.id.toLowerCase()) return;
+
+      // หากเป็นผู้จัดการแผนก และเมื่อโหลดข้อมูลจริงจาก Cloud แล้วพบว่าเป็นคำขอของผู้จัดการท่านอื่น ให้ปิด Pop-up ทันที
+      if (currentRole === 'manager' && !isRequestOwnedByCurrentManager(updatedReq)) {
+        closeActionModal();
+        renderStats();
+        renderTable();
+        return;
+      }
+
       selectedRequest = updatedReq;
       const modal = document.getElementById('actionModal');
       if (modal && !modal.classList.contains('hidden')) {
