@@ -730,42 +730,42 @@
 
           <!-- Signature Section (ลงลายเซ็นและวันที่อัตโนมัติ 4 ส่วน - จัดชิดส่วนท้ายกระดาษ A4) -->
           <div class="pt-4">
-            <div id="pdfSignatureGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 text-center text-xs">
+            <div id="pdfSignatureGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 text-center text-xs items-stretch">
               <!-- 1. ผู้ขอส่งของเสีย -->
-              <div>
-                <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center px-1">
-                  <span id="pdf_sig_requester" class="font-serif italic font-bold text-slate-900 text-xs sm:text-sm tracking-wide leading-tight"></span>
-                  <span id="pdf_sig_requester_title" class="text-[10px] text-slate-500 font-mono mt-0.5 leading-tight"></span>
+              <div class="flex flex-col justify-end">
+                <div class="border-b border-slate-400 pb-2 mb-1.5 min-h-[60px] flex flex-col justify-end items-center px-1">
+                  <span id="pdf_sig_requester" class="font-sans font-bold text-slate-900 text-xs leading-snug"></span>
+                  <span id="pdf_sig_requester_title" class="font-sans text-[10px] text-slate-500 mt-0.5 leading-tight line-clamp-2"></span>
                 </div>
                 <p class="font-semibold text-slate-800 text-[11px]">ผู้ขอส่งของเสีย</p>
                 <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_requester_date">.......................</span></p>
               </div>
 
               <!-- 2. ผู้จัดการแผนก -->
-              <div>
-                <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center px-1">
-                  <span id="pdf_sig_manager" class="font-serif italic font-bold text-amber-900 text-xs sm:text-sm tracking-wide leading-tight"></span>
-                  <span id="pdf_sig_manager_title" class="text-[10px] text-slate-500 font-mono mt-0.5 leading-tight"></span>
+              <div class="flex flex-col justify-end">
+                <div class="border-b border-slate-400 pb-2 mb-1.5 min-h-[60px] flex flex-col justify-end items-center px-1">
+                  <span id="pdf_sig_manager" class="font-sans font-bold text-slate-900 text-xs leading-snug"></span>
+                  <span id="pdf_sig_manager_title" class="font-sans text-[10px] text-slate-500 mt-0.5 leading-tight line-clamp-2"></span>
                 </div>
                 <p class="font-semibold text-slate-800 text-[11px]">ผู้จัดการแผนก</p>
                 <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_manager_date">.......................</span></p>
               </div>
 
               <!-- 3. แผนก EHS -->
-              <div>
-                <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center px-1">
-                  <span id="pdf_sig_ehs" class="font-serif italic font-bold text-indigo-900 text-xs sm:text-sm tracking-wide leading-tight"></span>
-                  <span id="pdf_sig_ehs_title" class="text-[10px] text-slate-500 font-mono mt-0.5 leading-tight"></span>
+              <div class="flex flex-col justify-end">
+                <div class="border-b border-slate-400 pb-2 mb-1.5 min-h-[60px] flex flex-col justify-end items-center px-1">
+                  <span id="pdf_sig_ehs" class="font-sans font-bold text-slate-900 text-xs leading-snug"></span>
+                  <span id="pdf_sig_ehs_title" class="font-sans text-[10px] text-slate-500 mt-0.5 leading-tight line-clamp-2"></span>
                 </div>
                 <p class="font-semibold text-slate-800 text-[11px]">แผนก EHS</p>
                 <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_ehs_date">.......................</span></p>
               </div>
 
               <!-- 4. เจ้าหน้าที่โรงจัดเก็บ -->
-              <div>
-                <div class="border-b border-slate-400 pb-2 mb-1 min-h-[52px] flex flex-col justify-end items-center px-1">
-                  <span id="pdf_sig_receiver" class="font-serif italic font-bold text-emerald-900 text-xs sm:text-sm tracking-wide leading-tight"></span>
-                  <span id="pdf_sig_receiver_title" class="text-[10px] text-slate-500 font-mono mt-0.5 leading-tight"></span>
+              <div class="flex flex-col justify-end">
+                <div class="border-b border-slate-400 pb-2 mb-1.5 min-h-[60px] flex flex-col justify-end items-center px-1">
+                  <span id="pdf_sig_receiver" class="font-sans font-bold text-slate-900 text-xs leading-snug"></span>
+                  <span id="pdf_sig_receiver_title" class="font-sans text-[10px] text-slate-500 mt-0.5 leading-tight line-clamp-2"></span>
                 </div>
                 <p class="font-semibold text-slate-800 text-[11px]">เจ้าหน้าที่โรงจัดเก็บ</p>
                 <p class="text-[10px] text-slate-500">วันที่: <span id="pdf_sig_receiver_date">.......................</span></p>
