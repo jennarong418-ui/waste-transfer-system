@@ -117,7 +117,19 @@ function saveUsers(users) {
 
 function getCurrentUser() {
   const data = localStorage.getItem(CURRENT_USER_KEY);
-  return data ? JSON.parse(data) : null;
+  if (!data) return null;
+  const user = JSON.parse(data);
+  // Sync latest role/dept from APPROVER_ACCOUNTS if user is an approver
+  if (user && user.username) {
+    const latest = APPROVER_ACCOUNTS.find(a => a.username.toLowerCase() === user.username.toLowerCase());
+    if (latest && (user.role !== latest.role || user.dept !== latest.dept || user.name !== latest.name)) {
+      user.role = latest.role;
+      user.dept = latest.dept;
+      user.name = latest.name;
+      localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+    }
+  }
+  return user;
 }
 
 function setCurrentUser(user) {
