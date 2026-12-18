@@ -152,7 +152,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <div class="flex items-center text-xs">
+          <div id="roleSelectContainer" class="flex items-center text-xs">
             <span class="text-slate-500 mr-2">สิทธิ์การใช้งาน:</span>
             <select id="userRoleSelect" onchange="changeRole(this.value)" class="border border-slate-300 rounded px-2.5 py-1 text-slate-800 bg-white font-medium text-xs focus:outline-none">
               <option value="admin">ผู้ดูแลระบบ (Admin - ทั้งระบบ)</option>
@@ -1727,21 +1727,32 @@
     }
 
     function updateRoleVisibilityControls() {
+      const roleContainer = document.getElementById('roleSelectContainer');
       const mgrFilter = document.getElementById('managerFilter');
       const resetBtn = document.getElementById('resetDemoBtn');
 
-      // ซ่อนตัวกรองรายชื่อผู้อนุมัติท่านอื่นเมื่ออยู่ในสิทธิ์ผู้จัดการแผนก (เห็นเฉพาะของตนเองเท่านั้น)
+      // แสดงตัวเลือกสิทธิ์การใช้งาน และตัวกรอง "-- ทุกผู้อนุมัติ / แผนก --" เฉพาะ Admin เท่านั้น
+      const isAdminUser = baseLoginRole === 'admin';
+
+      if (roleContainer) {
+        if (isAdminUser) {
+          roleContainer.classList.remove('hidden');
+        } else {
+          roleContainer.classList.add('hidden');
+        }
+      }
+
       if (mgrFilter) {
-        if (currentRole === 'manager') {
+        if (isAdminUser && currentRole !== 'manager') {
+          mgrFilter.classList.remove('hidden');
+        } else {
           mgrFilter.value = 'all';
           mgrFilter.classList.add('hidden');
-        } else {
-          mgrFilter.classList.remove('hidden');
         }
       }
 
       if (resetBtn) {
-        if (currentRole === 'admin') {
+        if (isAdminUser) {
           resetBtn.classList.remove('hidden');
         } else {
           resetBtn.classList.add('hidden');
