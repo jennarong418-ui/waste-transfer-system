@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wms-cache-v22';
+const CACHE_NAME = 'wms-cache-v23';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,8 @@ const ASSETS = [
   './firebase-config.js',
   './auth.js',
   './employees.js',
-  './manifest.json'
+  './manifest.json',
+  './manual.html'
 ];
 
 self.addEventListener('install', (e) => {
