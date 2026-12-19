@@ -2299,6 +2299,69 @@
       lucide.createIcons();
     }
 
+    function resubmitRejectedRequest(reqId) {
+      const data = getStoredData();
+      const item = data.find(d => d.id === reqId);
+      if (!item) return;
+
+      switchRequesterTab('form');
+      document.getElementById('submitSuccessCard').classList.add('hidden');
+
+      const typeSelect = document.getElementById('req_type');
+      if (typeSelect) {
+        typeSelect.value = item.requesterType || 'พนักงาน';
+        handleRequesterTypeChange(typeSelect.value);
+      }
+
+      if (document.getElementById('req_code')) document.getElementById('req_code').value = item.requesterCode || '';
+      if (document.getElementById('req_name')) document.getElementById('req_name').value = item.requester || '';
+
+      if (item.requesterType === 'บริษัทคู่ค้า') {
+        if (document.getElementById('req_company')) document.getElementById('req_company').value = item.department || '';
+        if (document.getElementById('req_vendor_email')) document.getElementById('req_vendor_email').value = item.requesterEmail || '';
+        if (document.getElementById('req_vendor_phone')) document.getElementById('req_vendor_phone').value = item.requesterPhone || '';
+      } else {
+        const deptSelect = document.getElementById('req_dept');
+        if (deptSelect) {
+          deptSelect.value = item.department || '';
+          handleDeptChange(item.department || '');
+        }
+        if (document.getElementById('req_employee_email')) document.getElementById('req_employee_email').value = item.requesterEmail || '';
+      }
+
+      // Restore Manager selection
+      const mgrSelect = document.getElementById('req_manager');
+      if (mgrSelect && item.managerAssigned) {
+        const hasOption = Array.from(mgrSelect.options).some(opt => opt.value === item.managerAssigned);
+        if (hasOption) {
+          mgrSelect.value = item.managerAssigned;
+          handleManagerSelectChange(item.managerAssigned);
+        }
+      }
+
+      if (document.getElementById('req_notes')) {
+        document.getElementById('req_notes').value = (item.notes && item.notes !== '-') ? item.notes : '';
+      }
+
+      // Rebuild waste items
+      const container = document.getElementById('waste_items_container');
+      if (container) {
+        container.innerHTML = '';
+        wasteItemCounter = 0;
+        const list = (item.items && item.items.length > 0) ? item.items : [{
+          category: item.category,
+          itemName: item.itemName,
+          quantity: item.quantity,
+          unit: item.unit,
+          packaging: item.packaging
+        }];
+        list.forEach(it => addWasteItem(it));
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      alert(`ดึงข้อมูลจากคำขอ ${reqId} มาให้เรียบร้อยแล้ว กรุณาแก้ไขข้อมูลที่ต้องการแล้วกดส่งคำขอใหม่ครับ`);
+    }
+
     function trackSpecificRequest(reqId) {
       if (!reqId) return;
       switchRequesterTab('track');
@@ -2392,7 +2455,13 @@
               </div>
               <p class="text-[11px] text-slate-500 mt-0.5">วันที่ส่งคำขอ: ${item.createdAt} โดย <strong class="text-slate-700">${item.requester}</strong> (${item.department})</p>
             </div>
-            <div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${(item.status === 'REJECTED_MANAGER' || item.status === 'REJECTED_EHS') ? `
+                <button onclick="resubmitRejectedRequest('${item.id}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span>แก้ไขและส่งใหม่</span>
+                </button>
+              ` : ''}
               <button onclick="viewAndPrintPDF('${item.id}')" class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 rounded text-xs font-medium text-slate-700 flex items-center gap-1.5 shadow-2xs transition">
                 <i data-lucide="file-text" class="w-3.5 h-3.5 text-slate-600"></i>
                 <span>ดูใบคำขอ / PDF</span>

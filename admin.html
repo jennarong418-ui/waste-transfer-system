@@ -969,6 +969,24 @@
       return buttons;
     }
 
+    function getOverdueDays(item) {
+      if (!item || !item.createdAt) return 0;
+      const pendingStatuses = ['WAITING_MANAGER', 'WAITING_EHS', 'WAITING_STORAGE'];
+      if (!pendingStatuses.includes(item.status)) return 0;
+      const parsed = new Date(item.createdAt.replace(' ', 'T'));
+      if (isNaN(parsed.getTime())) return 0;
+      const diffMs = Date.now() - parsed.getTime();
+      return Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    }
+
+    function renderOverdueBadge(item) {
+      const days = getOverdueDays(item);
+      if (days < 2) return '';
+      return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700 border border-red-200 mt-1">
+                ⚠️ ค้าง ${days} วัน
+              </span>`;
+    }
+
     function renderTable() {
       const data = getVisibleRequestsData();
       const search = document.getElementById('searchInput').value.toLowerCase().trim();
@@ -1004,11 +1022,14 @@
         emptyEl.classList.add('hidden');
       }
 
-      tableBody.innerHTML = filtered.map(item => `
-        <tr class="hover:bg-slate-50 transition">
+      tableBody.innerHTML = filtered.map(item => {
+        const isOverdue = getOverdueDays(item) >= 2;
+        return `
+        <tr class="${isOverdue ? 'bg-red-50/70 hover:bg-red-50 border-l-4 border-l-red-500' : 'hover:bg-slate-50'} transition">
           <td class="py-2.5 px-3">
             <span class="font-mono font-medium text-slate-900 block">${item.id}</span>
-            <span class="text-[11px] text-slate-400">${item.createdAt}</span>
+            <span class="text-[11px] text-slate-400 block">${item.createdAt}</span>
+            ${renderOverdueBadge(item)}
           </td>
           <td class="py-2.5 px-3">
             <div class="flex items-center gap-1.5">
@@ -1037,14 +1058,18 @@
             </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
 
-      mobileList.innerHTML = filtered.map(item => `
-        <div class="p-3.5 space-y-2">
+      mobileList.innerHTML = filtered.map(item => {
+        const isOverdue = getOverdueDays(item) >= 2;
+        return `
+        <div class="p-3.5 space-y-2 ${isOverdue ? 'bg-red-50/70 border-l-4 border-l-red-500' : ''}">
           <div class="flex justify-between items-start">
             <div>
               <span class="font-mono text-xs font-bold text-slate-900">${item.id}</span>
               <p class="text-[11px] text-slate-400">${item.createdAt}</p>
+              ${renderOverdueBadge(item)}
             </div>
             <div>
               ${getStatusBadge(item.status)}
@@ -1348,10 +1373,9 @@
       const adminPath = pathname.substring(0, pathname.lastIndexOf('/') + 1) + 'admin.html';
       const approveUrl = `${origin}${adminPath}?id=${encodeURIComponent(req.id)}&action=approve`;
 
-      // EHS Persons in charge: Jennarong Noom & Sophon Pokkhasap
+      // EHS Persons in charge: Jennarong Noom (AGC) & Sophon Pokkhasap
       const ehsRecipients = [
         { name: 'เจนณรงค์ หนูมา (Admin/EHS)', email: 'jennarong.noom@agc.com' },
-        { name: 'เจนณรงค์ หนูมา (Hotmail)', email: 'jennarong_1@hotmail.com' },
         { name: 'โสภณ โภคทรัพย์ (EHS)', email: 'sophon.pokk@agc.com' }
       ];
 
