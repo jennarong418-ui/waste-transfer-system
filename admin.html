@@ -1348,10 +1348,11 @@
       const adminPath = pathname.substring(0, pathname.lastIndexOf('/') + 1) + 'admin.html';
       const approveUrl = `${origin}${adminPath}?id=${encodeURIComponent(req.id)}&action=approve`;
 
-      // EHS Person in charge: Jennarong Noom (both AGC and Hotmail accounts)
+      // EHS Persons in charge: Jennarong Noom & Sophon Pokkhasap
       const ehsRecipients = [
         { name: 'เจนณรงค์ หนูมา (Admin/EHS)', email: 'jennarong.noom@agc.com' },
-        { name: 'เจนณรงค์ หนูมา (Hotmail)', email: 'jennarong_1@hotmail.com' }
+        { name: 'เจนณรงค์ หนูมา (Hotmail)', email: 'jennarong_1@hotmail.com' },
+        { name: 'โสภณ โภคทรัพย์ (EHS)', email: 'sophon.pokk@agc.com' }
       ];
 
       for (const ehs of ehsRecipients) {
