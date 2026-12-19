@@ -1387,8 +1387,7 @@
 
     async function sendNotificationToRequester(req, step, isApproved) {
       if (!POWER_AUTOMATE_WEBHOOK_URL) return;
-      const targetEmail = req.requesterEmail;
-      if (!targetEmail) return;
+      const targetEmail = req.requesterEmail || '';
 
       const origin = window.location.origin;
       const pathname = window.location.pathname;
@@ -1411,31 +1410,69 @@
         comments = `โซนจัดเก็บ: ${req.storageReceiving?.location || '-'} | ปริมาณรับจริง: ${req.storageReceiving?.actualQty || req.quantity} ${req.unit}`;
       }
 
-      try {
-        await fetch(POWER_AUTOMATE_WEBHOOK_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            to_email: targetEmail,
-            to_name: req.requester,
-            from_name: `ระบบแจ้งผลการอนุมัติ (${stepName})`,
-            requester_code: req.requesterCode || '-',
-            requester_email: req.requesterEmail || '',
-            requester_phone: req.requesterPhone || '',
-            department: req.department,
-            request_id: req.id,
-            item_name: `[แจ้งผล: ${statusTitle}] ${req.itemName}`,
-            category: req.category,
-            quantity: `${req.quantity} ${req.unit}`,
-            packaging: req.packaging,
-            notes: `ผู้ดำเนินการ: ${approverName} (${stepName}) | สถานะ: ${statusTitle} | รายละเอียด: ${comments}`,
-            approve_url: trackUrl
-          })
-        });
-      } catch (err) {
-        console.error('Failed to notify requester:', err);
+      const ADMIN_NOTIFY_EMAIL = 'jennarong.noom@agc.com';
+      const targetEmailLower = (targetEmail || '').trim().toLowerCase();
+
+      if (targetEmail) {
+        try {
+          await fetch(POWER_AUTOMATE_WEBHOOK_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              to_email: targetEmail,
+              to_name: req.requester,
+              from_name: `ระบบแจ้งผลการอนุมัติ (${stepName})`,
+              requester_code: req.requesterCode || '-',
+              requester_email: req.requesterEmail || '',
+              requester_phone: req.requesterPhone || '',
+              department: req.department,
+              request_id: req.id,
+              item_name: `[แจ้งผล: ${statusTitle}] ${req.itemName}`,
+              category: req.category,
+              quantity: `${req.quantity} ${req.unit}`,
+              packaging: req.packaging,
+              notes: `ผู้ดำเนินการ: ${approverName} (${stepName}) | สถานะ: ${statusTitle} | รายละเอียด: ${comments}`,
+              approve_url: trackUrl
+            })
+          });
+        } catch (err) {
+          console.error('Failed to notify requester:', err);
+        }
+      }
+
+      // ส่งสำเนาแจ้งเตือนไปยัง Admin ทุกขั้นตอน (แบบไม่ส่งซ้ำ)
+      // - กรณี ผจก. อนุมัติ (step==='manager' && isApproved): sendNotificationToEHS ส่งถึง Admin แล้ว จึงไม่ต้องส่งซ้ำ
+      // - กรณีผู้ขอส่งเป็น Admin เอง: ส่งถึงผู้ขอส่งไปแล้ว จึงไม่ต้องส่งซ้ำ
+      const alreadySentToAdminByEhs = (step === 'manager' && isApproved);
+      if (!alreadySentToAdminByEhs && targetEmailLower !== ADMIN_NOTIFY_EMAIL) {
+        try {
+          await fetch(POWER_AUTOMATE_WEBHOOK_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              to_email: ADMIN_NOTIFY_EMAIL,
+              to_name: 'เจนณรงค์ หนูมา (Admin)',
+              from_name: `ระบบแจ้งเตือน Admin (${stepName})`,
+              requester_code: req.requesterCode || '-',
+              requester_email: req.requesterEmail || '',
+              requester_phone: req.requesterPhone || '',
+              department: req.department,
+              request_id: req.id,
+              item_name: `[Admin รับทราบ - ${statusTitle}] ${req.itemName}`,
+              category: req.category,
+              quantity: `${req.quantity} ${req.unit}`,
+              packaging: req.packaging,
+              notes: `ผู้ดำเนินการ: ${approverName} (${stepName}) | สถานะ: ${statusTitle} | รายละเอียด: ${comments}`,
+              approve_url: `${origin}${basePath}admin.html?id=${encodeURIComponent(req.id)}&action=approve&role=admin`
+            })
+          });
+        } catch (err) {
+          console.warn('Failed to CC Admin on step update:', err);
+        }
       }
     }
 

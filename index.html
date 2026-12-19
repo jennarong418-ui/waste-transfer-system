@@ -1799,6 +1799,33 @@
           })
         });
 
+        // ส่งสำเนาแจ้งเตือนไปยัง Admin ด้วย (แบบไม่ส่งซ้ำหากผู้จัดการที่เลือกคือ Admin อยู่แล้ว)
+        const ADMIN_NOTIFY_EMAIL = 'jennarong.noom@agc.com';
+        if ((req.managerEmail || '').trim().toLowerCase() !== ADMIN_NOTIFY_EMAIL) {
+          fetch(POWER_AUTOMATE_WEBHOOK_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              to_email: ADMIN_NOTIFY_EMAIL,
+              to_name: 'เจนณรงค์ หนูมา (Admin)',
+              from_name: `${req.requester} (ส่งถึง ผจก. ${req.managerAssigned})`,
+              requester_code: req.requesterCode || '-',
+              requester_email: req.requesterEmail || '',
+              requester_phone: req.requesterPhone || '',
+              department: req.department,
+              request_id: req.id,
+              item_name: `[Admin รับทราบ - คำขอใหม่] ${itemsFormatted}`,
+              category: req.category,
+              quantity: `${req.quantity} ${req.unit}`,
+              packaging: req.packaging,
+              notes: `รอ ผจก. ${req.managerAssigned} พิจารณา | หมายเหตุ: ${req.notes || '-'}`,
+              approve_url: approveUrl.replace(/role=manager[^&]*/g, 'role=admin')
+            })
+          }).catch(err => console.warn('Failed to CC Admin on new request:', err));
+        }
+
         if (response.ok) {
           statusEl.className = 'mt-3 text-xs py-2.5 px-3 rounded-lg border bg-emerald-50 text-emerald-800 border-emerald-200';
           statusEl.innerHTML = `
