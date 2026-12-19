@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>คู่มือการใช้งานระบบขอโอนย้ายของเสียเข้าโรงจัดเก็บ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .page-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page-sheet {
+        width: 100% !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .print-break-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body class="py-6 px-3 sm:px-6">
+
+  <!-- Top Floating Action Bar (Screen Only) -->
+  <div class="no-print max-w-[210mm] mx-auto mb-4 flex items-center justify-between bg-slate-900 text-white px-4 py-3 rounded-lg shadow-lg">
+    <div>
+      <p class="text-sm font-bold">คู่มือการใช้งานระบบขอโอนย้ายของเสียเข้าโรงจัดเก็บ</p>
+      <p class="text-xs text-slate-300">ขนาดเอกสารมาตรฐาน A4 (พร้อมพิมพ์ / บันทึกเป็น PDF)</p>
+    </div>
+    <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-md text-xs font-semibold transition flex items-center gap-1.5 shadow cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+      </svg>
+      พิมพ์ / บันทึก PDF
+    </button>
+  </div>
+
+  <!-- A4 Printable Sheet -->
+  <div class="page-sheet p-8 sm:p-12 rounded-sm border border-slate-200 space-y-6">
+
+    <!-- Header Cover Block -->
+    <header class="border-b-2 border-slate-900 pb-5 flex items-start justify-between gap-4">
+      <div>
+        <span class="inline-block px-2.5 py-0.5 rounded bg-slate-900 text-white text-[11px] font-semibold tracking-wide mb-2">USER MANUAL</span>
+        <h1 class="text-2xl font-bold text-slate-900 leading-snug">คู่มือการใช้งานระบบขอโอนย้ายของเสียเข้าโรงจัดเก็บ</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Waste Transfer Request &amp; Approval System</p>
+      </div>
+      <div class="text-right text-xs text-slate-600 shrink-0 space-y-0.5">
+        <p class="font-semibold text-slate-900">AGC Chemicals</p>
+        <p>เอกสารแนะนำการใช้งานระบบ</p>
+        <p class="text-slate-400">เวอร์ชัน: 2026.12</p>
+      </div>
+    </header>
+
+    <!-- Section 1: Overview & Links -->
+    <section class="print-break-avoid space-y-3">
+      <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-6 h-6 rounded bg-slate-900 text-white text-xs flex items-center justify-center font-bold">1</span>
+        ภาพรวมระบบและลิงก์เข้าใช้งาน
+      </h2>
+      <p class="text-sm text-slate-700 leading-relaxed">
+        ระบบนี้ใช้สำหรับแจ้งขอโอนย้ายของเสียเข้าโรงจัดเก็บแบบออนไลน์ โดยแยกหน้าการใช้งานออกเป็น 2 ส่วนอย่างชัดเจนเพื่อความปลอดภัย และมีการแจ้งเตือนผ่าน <strong>Email / Microsoft Teams</strong> อัตโนมัติในทุกขั้นตอน
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="border border-slate-300 rounded-lg p-3 bg-slate-50">
+          <p class="font-bold text-slate-900 mb-1">สำหรับผู้ขอส่งคำขอ (Requester)</p>
+          <p class="text-slate-600 mb-1">พนักงาน / บริษัทคู่ค้า (ลงทะเบียน, ส่งคำขอ, ติดตามสถานะ)</p>
+          <p class="font-mono text-[11px] text-indigo-700 break-all">https://jennarong418-ui.github.io/waste-transfer-system/index.html</p>
+        </div>
+        <div class="border border-slate-300 rounded-lg p-3 bg-slate-50">
+          <p class="font-bold text-slate-900 mb-1">สำหรับผู้อนุมัติ / Admin (Approver Portal)</p>
+          <p class="text-slate-600 mb-1">ผู้จัดการแผนก, เจ้าหน้าที่ EHS, โรงจัดเก็บ, Admin</p>
+          <p class="font-mono text-[11px] text-indigo-700 break-all">https://jennarong418-ui.github.io/waste-transfer-system/admin.html</p>
+        </div>
+      </div>
+
+      <!-- Visual Flowchart -->
+      <div class="pt-2">
+        <p class="text-xs font-bold text-slate-700 mb-2">แผนผังขั้นตอนการอนุมัติ (Approval Workflow)</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg p-3 text-center">
+          <div class="flex-1 min-w-[100px] bg-white border border-slate-300 rounded p-2">
+            <p class="text-[10px] font-bold text-slate-500">ขั้นที่ 1</p>
+            <p class="text-xs font-bold text-slate-900">ผู้ขอส่งคำขอ</p>
+            <p class="text-[10px] text-slate-500">Requester</p>
+          </div>
+          <span class="text-slate-400 font-bold">→</span>
+          <div class="flex-1 min-w-[100px] bg-amber-50 border border-amber-300 rounded p-2">
+            <p class="text-[10px] font-bold text-amber-700">ขั้นที่ 2</p>
+            <p class="text-xs font-bold text-amber-900">ผู้จัดการแผนก</p>
+            <p class="text-[10px] text-amber-700">Manager</p>
+          </div>
+          <span class="text-slate-400 font-bold">→</span>
+          <div class="flex-1 min-w-[100px] bg-indigo-50 border border-indigo-300 rounded p-2">
+            <p class="text-[10px] font-bold text-indigo-700">ขั้นที่ 3</p>
+            <p class="text-xs font-bold text-indigo-900">เจ้าหน้าที่ EHS</p>
+            <p class="text-[10px] text-indigo-700">EHS Officer</p>
+          </div>
+          <span class="text-slate-400 font-bold">→</span>
+          <div class="flex-1 min-w-[100px] bg-blue-50 border border-blue-300 rounded p-2">
+            <p class="text-[10px] font-bold text-blue-700">ขั้นที่ 4</p>
+            <p class="text-xs font-bold text-blue-900">รับเข้าโรงจัดเก็บ</p>
+            <p class="text-[10px] text-blue-700">Storage</p>
+          </div>
+          <span class="text-slate-400 font-bold">→</span>
+          <div class="flex-1 min-w-[90px] bg-emerald-50 border border-emerald-300 rounded p-2">
+            <p class="text-[10px] font-bold text-emerald-700">เสร็จสิ้น</p>
+            <p class="text-xs font-bold text-emerald-900">Completed</p>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-1.5">
+          * หากถูกปฏิเสธ (Reject) ในขั้นที่ 2 หรือ 3 ผู้ขอส่งสามารถกดแก้ไขและส่งคำขอใหม่ (Resubmit) ได้ทันทีจากหน้าติดตามสถานะ
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2: Requester -->
+    <section class="print-break-avoid space-y-2.5 pt-1">
+      <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-1.5">
+        <span class="w-6 h-6 rounded bg-slate-900 text-white text-xs flex items-center justify-center font-bold">2</span>
+        คู่มือสำหรับผู้ขอส่งคำขอ (Requester: พนักงาน / ผู้รับเหมา)
+      </h2>
+      <div class="space-y-2 text-sm text-slate-700 leading-relaxed pl-2">
+        <p><strong>2.1 การเข้าสู่ระบบและลงทะเบียน</strong></p>
+        <ul class="list-disc pl-5 space-y-1 text-[13px]">
+          <li>เปิดลิงก์ <strong>index.html</strong></li>
+          <li><strong>ใช้งานครั้งแรก:</strong> เลือกแท็บ <strong>ลงทะเบียน (Register)</strong> กรอกชื่อ-นามสกุล, อีเมล, รหัสพนักงาน/บริษัท และตั้งรหัสผ่าน</li>
+          <li><strong>มีบัญชีแล้ว:</strong> กรอกอีเมล/ชื่อผู้ใช้ และรหัสผ่าน แล้วกด <strong>เข้าสู่ระบบ</strong></li>
+          <li><strong>ลืมรหัสผ่าน:</strong> กดปุ่ม <strong>ลืมรหัสผ่าน</strong> แล้วกรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปให้</li>
+        </ul>
+
+        <p class="pt-1"><strong>2.2 การสร้างคำขอโอนย้ายของเสีย</strong></p>
+        <ul class="list-disc pl-5 space-y-1 text-[13px]">
+          <li>เลือกประเภทผู้ขอส่ง (<strong>พนักงาน</strong> หรือ <strong>บริษัทคู่ค้า</strong>) และระบุแผนก/บริษัท</li>
+          <li>เลือก <strong>ผู้จัดการแผนกผู้อนุมัติ</strong> ที่ต้องการส่งคำขอให้พิจารณา</li>
+          <li>กรอกรายละเอียดของเสีย (ประเภท, ชื่อรายการ, ปริมาณ, หน่วย, บรรจุภัณฑ์ และข้อมูล MECP หากเกี่ยวข้อง)</li>
+          <li>สามารถกด <strong>+ เพิ่มรายการ</strong> เพื่อแจ้งของเสียหลายรายการในใบคำขอเดียวได้</li>
+          <li>กด <strong>บันทึกและส่งคำขอ</strong> ระบบจะออกเลขที่เอกสาร (เช่น <code class="bg-slate-100 px-1 rounded text-xs">WTR-202612-001</code>) และส่งแจ้งเตือนทันที</li>
+        </ul>
+
+        <p class="pt-1"><strong>2.3 การติดตามสถานะและการพิมพ์เอกสาร</strong></p>
+        <ul class="list-disc pl-5 space-y-1 text-[13px]">
+          <li>กรอกเลขที่คำขอหรือชื่อผู้ขอในช่องค้นหาสถานะบนหน้า <strong>index.html</strong> เพื่อตรวจสอบขั้นตอนล่าสุดได้ทันที</li>
+          <li>หากคำขอถูก <strong>ไม่อนุมัติ (Rejected)</strong> กดปุ่ม <strong>แก้ไขและส่งคำขอใหม่ (Resubmit)</strong> เพื่อปรับข้อมูลและส่งซ้ำได้</li>
+          <li>กดปุ่ม <strong>PDF</strong> เพื่อดูตัวอย่างเอกสารขนาด A4 และสั่งพิมพ์หรือบันทึกเป็นไฟล์ PDF</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 3: Manager -->
+    <section class="print-break-avoid space-y-2.5 pt-1">
+      <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-1.5">
+        <span class="w-6 h-6 rounded bg-amber-600 text-white text-xs flex items-center justify-center font-bold">3</span>
+        คู่มือสำหรับผู้จัดการแผนก (Manager)
+      </h2>
+      <div class="space-y-2 text-[13px] text-slate-700 leading-relaxed pl-2">
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>การเข้าสู่ระบบ:</strong> สามารถกดลิงก์จาก <strong>Microsoft Teams / Email</strong> เพื่อเปิดหน้าคำขอได้ทันที หรือเข้าผ่านหน้า <strong>index.html</strong> ด้วยบัญชีผู้จัดการ ระบบจะพาเข้าสู่หน้า <strong>admin.html</strong> โดยอัตโนมัติ</li>
+          <li><strong>สิทธิ์การมองเห็น:</strong> ผู้จัดการแผนกจะเห็น <strong>เฉพาะคำขอที่ส่งถึงตัวเองเท่านั้น</strong> (ซ่อน Dropdown สิทธิ์การใช้งานและตัวกรองผู้อนุมัติทั้งหมด)</li>
+          <li><strong>การพิจารณา:</strong> ตรวจสอบรายละเอียดของเสียและปริมาณ แล้วกดปุ่ม <strong>อนุมัติ (Approve)</strong> หรือ <strong>ไม่อนุมัติ (Reject)</strong> พร้อมระบุชื่อผู้ลงนามและข้อคิดเห็น (ถ้ามี)</li>
+          <li>เมื่อกดอนุมัติ ระบบจะส่งต่อคำขอไปยัง <strong>เจ้าหน้าที่ EHS</strong> และแจ้งผลกลับไปยังผู้ขอส่งโดยอัตโนมัติ</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 4: EHS & Storage -->
+    <section class="print-break-avoid space-y-2.5 pt-1">
+      <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-1.5">
+        <span class="w-6 h-6 rounded bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">4</span>
+        คู่มือสำหรับเจ้าหน้าที่ EHS และเจ้าหน้าที่โรงจัดเก็บ
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px] text-slate-700">
+        <div class="border border-indigo-200 bg-indigo-50/40 rounded-lg p-3 space-y-1.5">
+          <p class="font-bold text-indigo-900">4.1 การอนุมัติขั้น EHS</p>
+          <ol class="list-decimal pl-4 space-y-1">
+            <li>กดพิจารณาคำขอที่มีสถานะ <strong>รอ EHS อนุมัติ</strong></li>
+            <li>เลือกชื่อผู้ลงนามจาก Dropdown: <strong>โสภณ โภคทรัพย์</strong> หรือเลือก <strong>อื่นๆ (ระบุชื่อ)</strong></li>
+            <li>กรอกความเห็นเพิ่มเติม (ถ้ามี) แล้วกดยืนยันอนุมัติหรือไม่อนุมัติ</li>
+          </ol>
+        </div>
+        <div class="border border-blue-200 bg-blue-50/40 rounded-lg p-3 space-y-1.5">
+          <p class="font-bold text-blue-900">4.2 การบันทึกรับเข้าโรงจัดเก็บจริง</p>
+          <ol class="list-decimal pl-4 space-y-1">
+            <li>กดดำเนินการคำขอที่มีสถานะ <strong>อนุมัติแล้ว (รอรับเข้า)</strong></li>
+            <li>ระบุ <strong>ปริมาณที่รับจริง</strong> และ <strong>โซนจัดเก็บ</strong> (เช่น Zone A-01)</li>
+            <li>เลือกชื่อ <strong>เจ้าหน้าที่ผู้รับเข้าคลัง</strong> จาก Dropdown (<strong>โสภณ โภคทรัพย์</strong> หรือ <strong>อื่นๆ</strong>) แล้วกดบันทึก</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Admin -->
+    <section class="print-break-avoid space-y-2.5 pt-1">
+      <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-1.5">
+        <span class="w-6 h-6 rounded bg-emerald-700 text-white text-xs flex items-center justify-center font-bold">5</span>
+        คู่มือสำหรับผู้ดูแลระบบ (Admin)
+      </h2>
+      <ul class="list-disc pl-7 space-y-1 text-[13px] text-slate-700 leading-relaxed">
+        <li><strong>ภาพรวมทั้งระบบ:</strong> บัญชี Admin สามารถดูคำขอได้ทุกแผนก ทุกสถานะ และมีกล่อง <strong>สิทธิ์การใช้งาน</strong> กับตัวกรอง <strong>ผู้อนุมัติ / แผนก</strong> สำหรับตรวจสอบข้อมูล</li>
+        <li><strong>การแจ้งเตือน:</strong> ระบบจะส่งสำเนาแจ้งเตือนทุกขั้นตอนถึง Admin แบบไม่ส่งซ้ำ เพื่อใช้ติดตามภาพรวม</li>
+        <li><strong>คำขอค้างอนุมัติ:</strong> รายการที่รอนานเกิน <strong>2 วัน</strong> จะถูกไฮไลต์สีแดงพร้อมป้ายแจ้งเตือนจำนวนวันค้าง</li>
+        <li><strong>การส่งออกข้อมูล:</strong> สามารถกดปุ่ม <strong>CSV</strong> เพื่อส่งออกตารางทั้งหมด หรือกดปุ่ม <strong>PDF</strong> เพื่อพิมพ์เอกสารขนาด A4 ที่มีช่องลงนามครบ 4 ส่วน (ผู้ขอส่ง, ผู้จัดการแผนก, แผนก EHS, เจ้าหน้าที่โรงจัดเก็บ)</li>
+      </ul>
+    </section>
+
+    <!-- Section 6: FAQ -->
+    <section class="print-break-avoid space-y-2.5 pt-1">
+      <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-200 pb-1.5">
+        <span class="w-6 h-6 rounded bg-slate-600 text-white text-xs flex items-center justify-center font-bold">6</span>
+        การแก้ไขปัญหาเบื้องต้น (FAQ)
+      </h2>
+      <table class="w-full text-xs border-collapse border border-slate-300">
+        <thead>
+          <tr class="bg-slate-100 text-slate-800">
+            <th class="border border-slate-300 p-2 text-left w-2/5">อาการที่พบ</th>
+            <th class="border border-slate-300 p-2 text-left">วิธีแก้ไข</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-700">
+          <tr>
+            <td class="border border-slate-300 p-2 font-medium">หน้าเว็บยังแสดงเป็นเวอร์ชันเก่า</td>
+            <td class="border border-slate-300 p-2">กด <strong>Ctrl + F5</strong> บนคีย์บอร์ดเพื่อล้างแคชและโหลดไฟล์ล่าสุด</td>
+          </tr>
+          <tr class="bg-slate-50/50">
+            <td class="border border-slate-300 p-2 font-medium">ไม่เห็นคำขอในหน้าผู้จัดการ</td>
+            <td class="border border-slate-300 p-2">ตรวจสอบว่าชื่อ/อีเมลผู้จัดการที่ผู้ขอส่งเลือก ตรงกับบัญชีที่ล็อกอินอยู่</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-300 p-2 font-medium">เปิดลิงก์จาก MS Teams แล้วข้อมูลยังไม่มา</td>
+            <td class="border border-slate-300 p-2">รอประมาณ 2–3 วินาที ระบบกำลังดึงข้อมูลล่าสุดจากฐานข้อมูลคลาวด์ (Firebase)</td>
+          </tr>
+          <tr class="bg-slate-50/50">
+            <td class="border border-slate-300 p-2 font-medium">พิมพ์ PDF แล้วต้องการให้พอดีหน้า A4</td>
+            <td class="border border-slate-300 p-2">ในหน้าต่าง Print เลือก Paper size = <strong>A4</strong> และ Scale = <strong>Default / 100%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pt-4 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-400">
+      <span>Waste Transfer Request &amp; Approval System — User Manual</span>
+      <span>เอกสารสำหรับใช้งานภายในองค์กร</span>
+    </footer>
+
+  </div>
+</body>
+</html>
