@@ -325,7 +325,11 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-700 mb-1">เจ้าหน้าที่ผู้รับเข้าคลัง <span class="text-red-500">*</span></label>
-            <input type="text" id="receiverName" placeholder="ชื่อผู้ตรวจรับ" class="w-full border border-slate-300 rounded px-3 py-1.5 focus:outline-none focus:border-slate-800 text-xs">
+            <select id="receiverNameSelect" onchange="toggleReceiverCustomInput()" class="w-full border border-slate-300 rounded px-3 py-1.5 focus:outline-none focus:border-slate-800 text-xs bg-white">
+              <option value="โสภณ โภคทรัพย์">โสภณ โภคทรัพย์</option>
+              <option value="CUSTOM">อื่นๆ (ระบุชื่อ)</option>
+            </select>
+            <input type="text" id="receiverName" placeholder="ระบุชื่อผู้ตรวจรับ" class="hidden mt-2 w-full border border-slate-300 rounded px-3 py-1.5 focus:outline-none focus:border-slate-800 text-xs">
           </div>
         </div>
 
@@ -1569,11 +1573,28 @@
       closeActionModal();
     }
 
+    function toggleReceiverCustomInput() {
+      const sel = document.getElementById('receiverNameSelect');
+      const inp = document.getElementById('receiverName');
+      if (!sel || !inp) return;
+      if (sel.value === 'CUSTOM') {
+        inp.classList.remove('hidden');
+        inp.value = '';
+        inp.focus();
+      } else {
+        inp.classList.add('hidden');
+        inp.value = sel.value;
+      }
+    }
+
     function submitStorageReceiving() {
       if (!selectedRequest) return;
       const actualQty = parseFloat(document.getElementById('actualReceivedQty').value);
       const location = document.getElementById('storageLocation').value.trim();
-      const receiver = document.getElementById('receiverName').value.trim();
+      const receiverSel = document.getElementById('receiverNameSelect');
+      const receiver = (receiverSel && receiverSel.value !== 'CUSTOM')
+        ? receiverSel.value
+        : document.getElementById('receiverName').value.trim();
 
       if (isNaN(actualQty) || !location || !receiver) {
         alert('กรุณากรอกข้อมูลการตรวจรับให้ครบถ้วน');
