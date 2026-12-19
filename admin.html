@@ -152,7 +152,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <div id="roleSelectContainer" class="flex items-center text-xs">
+          <div id="roleSelectContainer" class="hidden flex items-center text-xs">
             <span class="text-slate-500 mr-2">สิทธิ์การใช้งาน:</span>
             <select id="userRoleSelect" onchange="changeRole(this.value)" class="border border-slate-300 rounded px-2.5 py-1 text-slate-800 bg-white font-medium text-xs focus:outline-none">
               <option value="admin">ผู้ดูแลระบบ (Admin - ทั้งระบบ)</option>
@@ -162,7 +162,7 @@
             </select>
           </div>
           
-          <button id="resetDemoBtn" onclick="resetDemoData()" title="รีเซ็ตข้อมูลตัวอย่าง" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded border border-slate-200 transition">
+          <button id="resetDemoBtn" onclick="resetDemoData()" title="รีเซ็ตข้อมูลตัวอย่าง" class="hidden p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded border border-slate-200 transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -200,7 +200,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <select id="managerFilter" onchange="renderTable()" class="bg-white border border-slate-300 text-xs py-1.5 px-2.5 rounded text-slate-800 focus:outline-none">
+          <select id="managerFilter" onchange="renderTable()" class="hidden bg-white border border-slate-300 text-xs py-1.5 px-2.5 rounded text-slate-800 focus:outline-none">
             <option value="all">-- ทุกผู้อนุมัติ / แผนก --</option>
             <option value="สุกิจ ใจยินดี">ผจก. สุกิจ ใจยินดี (RPD1)</option>
             <option value="ประหยัด ไกลกล">ผจก. ประหยัด ไกลกล (RPD1)</option>
